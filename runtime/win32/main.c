@@ -87,7 +87,11 @@ static void load_pe(const uint8_t *d, size_t n) {
 }
 
 /* per-game set-up (games/<id>/<id>.c): what the original installer wrote */
+#ifdef _WIN32
+void game_setup(void);   /* runtime/compat/defaults */
+#else
 __attribute__((weak)) void game_setup(void) {}
+#endif
 
 static int game_main(void *arg) {
     (void)arg;
@@ -102,14 +106,25 @@ static int game_main(void *arg) {
 }
 
 /* the game's title (the player folder's name) and its executable: a game's own files may define them (strong) */
+#ifdef _WIN32
+extern const char game_title[];   /* runtime/compat/defaults */
+#else
 __attribute__((weak)) const char game_title[] = "The Need for Speed SE (PC)";
+#endif
+#ifdef _WIN32
+extern const char game_exe[];   /* runtime/compat/defaults */
+#else
 __attribute__((weak)) const char game_exe[] = "NFS_WIN.EXE";
+#endif
 #define kTitle game_title
 
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     const char *gd = getenv("NFSPC_GAME_DIR");
     char dflt[PATH_MAX];
+#ifdef _WIN32
+    if (!gd && compat_beside_exe("game", dflt, sizeof dflt)) gd = dflt;   /* a portable folder: game\ beside the .exe */
+#endif
     if (!gd && host_init(kTitle) == 0) {            /* an installed app: the folder the installer imported into */
         snprintf(dflt, sizeof dflt, "%s/game", host_dir("root"));
         gd = dflt;
@@ -129,6 +144,19 @@ int main(int argc, char **argv) {
     x86_trace_thunks = win32_trace >= 2;
     const char *exe = getenv("NFSPC_EXE") ? getenv("NFSPC_EXE") : game_exe;
 
+#ifdef _WIN32
+    {
+        char want[1200];
+        if (!win32_host_path(exe, want, sizeof want) || access(want, F_OK) != 0) {
+            char msg[2600];
+            snprintf(msg, sizeof msg, "The game's files are not there.\n\nCopy everything from your game disc into this folder:\n%s\n\n"
+                     "(looked for %s)", win32_game_dir, exe);
+            fprintf(stderr, "%s\n", msg);
+            compat_error_box(kTitle, msg);
+            return 2;
+        }
+    }
+#endif
     x86_mem_init();
     win32_init_kernel32();
     win32_init_user32();

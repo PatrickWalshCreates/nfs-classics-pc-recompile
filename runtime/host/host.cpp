@@ -44,15 +44,19 @@
 #include <utility>
 #include <vector>
 
+#ifndef _WIN32
 #include <objc/message.h>
 #include <objc/runtime.h>
+#endif
 #include <pthread.h>
 #include <dirent.h>
-#include <pwd.h>
 #include <strings.h>
+#ifndef _WIN32
+#include <pwd.h>
 #include <spawn.h>
-#include <sys/stat.h>
 #include <sys/wait.h>
+#endif
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -62,7 +66,9 @@
 #include "host_vk.h"
 #include "overlay.h"
 
+#ifndef _WIN32
 extern char **environ;
+#endif
 
 namespace
 {
@@ -187,6 +193,7 @@ namespace
         return pc && ps1 ? 'M' : pc ? 'C' : ps1 ? 'P' : 0;
     }
 
+#ifndef _WIN32
     // Since 2026-12-09 a title ends in its platform ("<title> (PC)"). On the first start under the new name (no save/
     // or player/ yet; the installer has already made game/), save/ and player/ are copied, never moved, from the
     // old-name folder, but only when its game/ is this PC game: the PS1 port used the same old name for Porsche
@@ -223,8 +230,24 @@ namespace
                          " from " + old + " (the old name; it is left as it was)";
     }
 
+#endif
+
     bool MakeDirs(const char *title)
     {
+#ifdef _WIN32
+        // %LOCALAPPDATA%/Need for Speed Classics PC/<title>
+        const char *local = getenv("LOCALAPPDATA");
+        if (!local || !*local)
+            return false;
+        std::string app = local;
+        std::replace(app.begin(), app.end(), '\\', '/');
+        app += "/Need for Speed Classics PC";
+        mkdir(app.c_str(), 0755);
+        // a folder name without what Windows does not allow in one ("Need for Speed: High Stakes")
+        std::string folder = title;
+        folder.erase(std::remove_if(folder.begin(), folder.end(), [](char c) { return strchr("<>:\"/\\|?*", c) != nullptr; }), folder.end());
+        title = folder.c_str();
+#else
         const char *home = getenv("HOME");
         if (!home || !*home) {
             struct passwd *pw = getpwuid(getuid());
@@ -237,6 +260,7 @@ namespace
         mkdir((std::string(home) + "/Library").c_str(), 0755);
         mkdir(app.c_str(), 0755);
         MigrateOldFolder(app, title);
+#endif
         g_root = app + "/" + title;
         g_player = g_root + "/player";
         g_save = g_root + "/save";
@@ -256,7 +280,11 @@ namespace
         if (isatty(STDERR_FILENO) || getenv("NFSPC_LOG_STDERR"))
             return;
         std::string log = g_logs + "/game.log";
+#ifdef _WIN32
+        compat_rename(log.c_str(), (g_logs + "/game.prev.log").c_str());
+#else
         rename(log.c_str(), (g_logs + "/game.prev.log").c_str());
+#endif
         if (freopen(log.c_str(), "w", stderr))
             dup2(fileno(stderr), STDOUT_FILENO);
         setvbuf(stderr, nullptr, _IOLBF, 0);
@@ -267,7 +295,7 @@ namespace
     void AbsoluteEnv(const char *name)
     {
         const char *v = getenv(name);
-        if (!v || !*v || v[0] == '/')
+        if (!v || !*v || v[0] == '/' || v[1] == ':')
             return;
         char cwd[1024];
         if (getcwd(cwd, sizeof cwd))
@@ -276,11 +304,15 @@ namespace
 
     void OpenFolder(const std::string &path)
     {
+        fprintf(stderr, "[host] open %s\n", path.c_str());
+#ifdef _WIN32
+        compat_open_folder(path.c_str());
+#else
         const char *argv[] = { "/usr/bin/open", path.c_str(), nullptr };
         pid_t pid;
-        fprintf(stderr, "[host] open %s\n", path.c_str());
         if (posix_spawn(&pid, argv[0], nullptr, nullptr, const_cast<char *const *>(argv), environ) == 0)
             waitpid(pid, nullptr, 0);
+#endif
     }
     std::atomic<int> g_open_saves{ 0 };
 
@@ -1244,6 +1276,9 @@ namespace
     // user-initiated | latency-critical, held for the whole run.
     void HoldLatencyCriticalActivity()
     {
+#ifdef _WIN32
+        compat_begin_game();
+#else
         using MsgId = id (*)(id, SEL);
         using MsgStr = id (*)(id, SEL, const char *);
         using MsgBegin = id (*)(id, SEL, unsigned long long, id);
@@ -1254,6 +1289,7 @@ namespace
                                                                  kUserInitiated | kLatencyCritical, reason) : nullptr;
         if (activity)
             ((MsgId)objc_msgSend)(activity, sel_registerName("retain"));
+#endif
     }
 
     // NFSPC_TEST_SET (see the top of the file). Main thread.
@@ -1305,9 +1341,13 @@ extern "C" {
 
 uint64_t host_ticks_ns(void)
 {
+#ifdef _WIN32
+    return compat_ticks_ns();
+#else
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec;
+#endif
 }
 
 void host_controls_info(const char *const (*rows)[3], int n)
@@ -1342,8 +1382,12 @@ void host_test_race_time(double t)
 
 void host_sleep_ns(uint64_t ns)
 {
+#ifdef _WIN32
+    compat_sleep_ns(ns);
+#else
     struct timespec t = { (time_t)(ns / 1000000000ull), (long)(ns % 1000000000ull) };
     nanosleep(&t, nullptr);
+#endif
 }
 
 void host_set_fps_spot(float fx, float fy)
@@ -1620,7 +1664,7 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
         if (!vkr_init(g_window)) {
             fprintf(stderr, "[host] Vulkan (MoltenVK) did not start\n");
             if (!getenv("NFSPC_SECONDS"))
-                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, g_title.c_str(), "Vulkan (MoltenVK) did not start. See the log.",
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, g_title.c_str(), "Vulkan did not start. Update your graphics driver, or see the log.",
                                          g_window);
             return 1;
         }

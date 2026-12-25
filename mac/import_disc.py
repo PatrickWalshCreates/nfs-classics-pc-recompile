@@ -12,7 +12,7 @@ A game folder is the one with the executable, or a folder holding it up to two l
 "NFS_5/Game Files"). An installed game leaves some data on its CD (game.json "cd_data": paths and what they are); what a
 folder lacks of it is printed as "missing=<what>, <what>". "--cd <disc image>" takes that data from the game's disc
 (checked to be the same game first: exit 6 when it is not, before anything is copied).
-A disc image is an ISO 9660 data track (2048-byte sectors, or raw 2352/2336-byte ones; a .cue names its track file).
+A disc image is an ISO 9660 data track (2048-byte sectors, or raw 2352/2336/2448-byte ones, an .mdf included; a .cue names its track file).
 Exit codes (installer/install.sh): 0 ok, 3 not a disc image or game folder this importer reads, 4 not one of these
 games, 5 one of these games but a build that is not supported (another executable, or an unknown SHA-1), 6 the --cd image
 is not a disc of that game, 7 one of these games, but its only game program is a copy-protected one (game.json
@@ -53,7 +53,8 @@ def manifests():
 
 class Iso:
     """An ISO 9660 data track: (sector size, offset of the 2048 data bytes in a sector) found from the 'CD001' marker."""
-    LAYOUTS = ((2048, 0), (2352, 16), (2352, 24), (2336, 8))
+    # 2448: raw sectors with 96 bytes of subchannel data after each (.mdf, .img/.sub style dumps)
+    LAYOUTS = ((2048, 0), (2352, 16), (2352, 24), (2336, 8), (2448, 16), (2448, 24))
 
     def __init__(self, path):
         self.f = open(path, "rb")

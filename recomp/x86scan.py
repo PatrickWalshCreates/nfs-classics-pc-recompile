@@ -49,6 +49,8 @@ class Image:
                 i = next(self.cs.disasm(bytes(self.img[a - self.lo:a - self.lo + 16]), a, 1))
             except StopIteration:
                 i = False
+            if len(self._cache) >= 100000:        # a decoded instruction takes kilobytes: a big game needed 8 GB
+                self._cache.clear()
             self._cache[a] = i
         return i
 

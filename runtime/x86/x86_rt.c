@@ -358,6 +358,15 @@ _Noreturn void x86_fatal(const char *fmt, ...) {
     fprintf(stderr, "\n");
     va_end(ap);
     fflush(stderr);
+#ifdef _WIN32
+    {
+        char msg[1024];
+        va_start(ap, fmt);
+        vsnprintf(msg, sizeof msg, fmt, ap);
+        va_end(ap);
+        compat_error_box("The game stopped", msg);
+    }
+#endif
     abort();
 }
 

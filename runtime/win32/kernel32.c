@@ -515,7 +515,11 @@ static int fd_of(uint32_t h) {
  * game folder, backslashes): writing there fails as on the disc. NFS SE writes simdata\carspecs\By_R&T at each race
  * start and, when that succeeds, zeroes a field of the player's car spec (the car barely moves): a copy-protection
  * trap that the read-only CD never springs. */
+#ifdef _WIN32
+extern const char *const game_cd_dirs[];   /* runtime/compat/defaults */
+#else
 __attribute__((weak)) const char *const game_cd_dirs[] = { NULL };
+#endif
 int win32_cd_path(const char *name) {
     const char *g = name;
     if (g[0] && g[1] == ':') g += 2;

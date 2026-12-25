@@ -31,8 +31,10 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#ifndef _WIN32
 #include <spawn.h>
 #include <sys/wait.h>
+#endif
 #include <unistd.h>
 
 #include "imgui.h"
@@ -40,7 +42,9 @@
 #include "overlay_internal.h"
 #include "overlay_options.h"
 
+#ifndef _WIN32
 extern char **environ;
+#endif
 
 namespace
 {
@@ -583,12 +587,16 @@ namespace
     // Opens a folder in Finder: /usr/bin/open, so no AppKit is needed here (Metal backend: NSWorkspace).
     void OpenFolder(const std::string &path)
     {
+#ifdef _WIN32
+        compat_open_folder(path.c_str());
+#else
         const char *argv[] = { "/usr/bin/open", path.c_str(), nullptr };
         pid_t pid;
         if (posix_spawn(&pid, argv[0], nullptr, nullptr, const_cast<char *const *>(argv), environ) == 0)
             waitpid(pid, nullptr, 0);   // open returns as soon as Finder has it
         else
             fprintf(stderr, "[overlay] cannot open %s\n", path.c_str());
+#endif
     }
 }
 

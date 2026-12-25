@@ -28,7 +28,7 @@ int win32_load_module(const char *file, uint32_t base, const struct x86_fn_entry
     if (fread(d, 1, (size_t)n, f) != (size_t)n) { fclose(f); free(d); return -1; }
     fclose(f);
     uint32_t pe = le32(d + 0x3c);
-    if ((long)pe + 248 > n || memcmp(d + pe, "PE\0\0", 4)) { free(d); x86_fatal("%s is not a PE file", file); }
+    if ((long)pe + 248 > n || pe + 248 > 0x400 || memcmp(d + pe, "PE\0\0", 4)) { free(d); x86_fatal("%s is not a PE file", file); }
     unsigned nsec = le16(d + pe + 6), optsz = le16(d + pe + 20);
     const uint8_t *o = d + pe + 24;
     uint32_t pref = le32(o + 28), delta = base - pref, entry = le32(o + 16);
@@ -46,7 +46,9 @@ int win32_load_module(const char *file, uint32_t base, const struct x86_fn_entry
         uint32_t len = s[k].rsize < s[k].vsize ? s[k].rsize : s[k].vsize;
         memcpy(M + base + s[k].va, d + s[k].raw, len);
     }
+    /* the headers are read again below: from the mapped copy, as the file buffer goes now */
     free(d);
+    o = M + base + pe + 24;
     /* base relocations (HIGHLOW) */
     uint32_t rr = le32(o + 96 + 5 * 8), rs = le32(o + 96 + 5 * 8 + 4), nrel = 0;
     for (uint32_t r = rr; r < rr + rs;) {
