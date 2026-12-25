@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Every push: the Mac installer (a DMG, downloadable from the run's page) and the Windows engine.
+# No game files or translated game code are used, built or uploaded here.
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SDL_VER: 3.4.20
+
+jobs:
+  mac:
+    name: Mac installer
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools
+        run: |
+          for f in ninja cmake glslang vulkan-headers molten-vk; do
+            brew list "$f" >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q "$f"
+          done
+      - name: Check what would be published
+        run: tools/publish_check.sh
+      - name: Tests
+        run: |
+          python3 tests/platform_names_test.py
+          python3 tests/import_disc_test.py
+      - name: Libraries
+        run: |
+          mkdir -p build/deps/src
+          curl -fsSL -o "build/deps/src/SDL3-$SDL_VER.tar.gz" \
+            "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VER/SDL3-$SDL_VER.tar.gz"
+          tools/build_deps.sh
+      - name: Installer
+        run: tools/make_dmg.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-installer
+          path: |
+            build/dmg/*.dmg
+            build/dmg/*.sha256
+          if-no-files-found: error
+
+  windows:
+    name: Windows engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq g++-mingw-w64-x86-64-posix glslang-tools ninja-build cmake
+      - name: Libraries
+        run: |
+          mkdir -p "$RUNNER_TEMP/deps" && cd "$RUNNER_TEMP/deps"
+          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VER/SDL3-devel-$SDL_VER-mingw.tar.gz" | tar xz
+          git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers
+      - name: Engine
+        run: |
+          D="$RUNNER_TEMP/deps"
+          cmake -S . -B build/win -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/windows/mingw-w64.cmake" \
+            -DSDL3_DIR="$D/SDL3-$SDL_VER/x86_64-w64-mingw32/lib/cmake/SDL3" -DVULKAN_HEADERS="$D/Vulkan-Headers/include"
+          cmake --build build/win --target pc_runtime

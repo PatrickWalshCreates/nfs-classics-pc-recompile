@@ -3,6 +3,18 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
+## 0.2.0 — not released yet
+
+The first version of this fork. Installed 0.1.2? Open the new installer and choose Rebuild; your saves and settings stay.
+
+- **Need for Speed III, mouse:** one pointer instead of two, exactly where the mouse is, also in the 16:9 pause menu. It
+  no longer jumps when a click opens a new screen. The keyboard and the pad still start on the default button.
+- **Need for Speed III, 16:9 and 16:10:** the 3 2 1 GO, the other big messages and the light bar under the mirror are in
+  the middle.
+- **Disc images:** .mdf images (raw sectors with subchannel data) are read; until now they had to be converted first.
+- Building a game needs far less memory.
+- **Windows:** the games' engine builds and runs on Windows (Need for Speed III tested). There is no Windows installer yet.
+
 ## 0.1.2 — 2026-12-10
 
 Porsche Unleashed fixes, play-tested by the owner on 2026-12-10. Installed 0.1.1? Open the new installer and choose

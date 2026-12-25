@@ -16,6 +16,8 @@ export PATH="/opt/homebrew/bin:$PATH"
 VERSION="$(cat VERSION)"
 NAME="Need for Speed Classics PC"
 SLUG="nfs-classics-pc-recompile"
+# this fork, for the source notice the licence asks for (GitHub sets the variable in its builds)
+SOURCE_REPO="${GITHUB_REPOSITORY:-PatrickWalshCreates/$SLUG}"
 BUNDLE_ID="io.github.sanyokkua.nfs-classics-pc"
 BUILD="${NFSPC_BUILD_DIR:-$ROOT/build}"
 OUT="$BUILD/dmg"; STAGE="$OUT/stage"; APP="$STAGE/$NAME Installer.app"; KIT="$APP/Contents/Resources/kit"
@@ -67,7 +69,7 @@ PLIST
 cp -R LICENSES/. "$KIT/licenses/"
 [ -f "$DEPS/share/licenses/README-deps.txt" ] && cp "$DEPS/share/licenses/README-deps.txt" "$KIT/licenses/"
 cp COPYING NOTICE THIRD_PARTY_NOTICES.md "$KIT/"
-echo "$NAME for Mac $VERSION ($(git rev-parse --short HEAD)): the source of everything in this kit is https://github.com/sanyokkua/$SLUG/tree/v$VERSION (Capstone, SDL3 and MoltenVK as listed in licenses/README-deps.txt)" > "$KIT/SOURCE.txt"
+echo "$NAME for Mac $VERSION ($(git rev-parse --short HEAD)): the source of everything in this kit is https://github.com/$SOURCE_REPO/tree/$(git rev-parse HEAD) (Capstone, SDL3 and MoltenVK as listed in licenses/README-deps.txt)" > "$KIT/SOURCE.txt"
 codesign --force --sign - "$APP" >/dev/null 2>&1
 cp docs/dmg/read-me-first.txt "$STAGE/Read me first.txt"
 cp THIRD_PARTY_NOTICES.md "$STAGE/Third-party notices.md"

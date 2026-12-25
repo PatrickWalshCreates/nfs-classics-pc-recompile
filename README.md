@@ -1,5 +1,9 @@
 # Need for Speed Classics PC for Mac
 
+> **A fork of [sanyokkua/nfs-classics-pc-recompile](https://github.com/sanyokkua/nfs-classics-pc-recompile)**, which did the
+> hard part. This fork adds Windows support and polish; see [CHANGELOG.md](CHANGELOG.md) for what is different. Not
+> affiliated with Electronic Arts. You need your own copy of the games.
+
 Five of Electronic Arts' PC *Need for Speed* games (1996-2000), running natively on Apple Silicon Macs.
 
 ## What it is
