@@ -126,7 +126,7 @@ updated with a patch whose executable has no copy protection, should work.
 | NFS II SE | the CD with `NFS2SEA.EXE` | `NFS2SEA.EXE`, or another known build of `nfs2sea.exe` (no intro movie). A folder with only the software build `NFS2SEN.EXE` is not supported |
 | NFS III | the CD with `NFS3.EXE` | `NFS3.EXE`, or VEG's Modern Patch (`nfs3.exe`; the patch's own resolution menu has no effect: use the Resolution row) |
 | High Stakes | not supported (the CD's executable is copy-protected) | VEG's Modern Patch (`nfs4.exe`) |
-| Porsche Unleashed | not as the game itself (the CD's executable is copy-protected); as the source of the movies, music and Chronicle pictures, yes (below) | 3.5: `Porsche.exe` without copy protection |
+| Porsche Unleashed | not as the game itself (the CD's executable is copy-protected); as the source of the movies, music and Chronicle pictures, yes (below) | 3.5: `Porsche.exe` without copy protection, or (from this fork's 0.2.0 on) the CD's files with Verok's patch 1.06: `nfs5.exe`, with the CD's `SETUP/THRASH/VOODOO2Z.DLL` as `Drivers/voodoo2z.dll` |
 
 An installed Porsche Unleashed leaves its movies, music and Porsche Chronicle pictures on the CD: with only its folder the
 installer says which are missing and asks for the disc image as well. Without it the game plays with no movies, no music

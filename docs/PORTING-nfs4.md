@@ -361,3 +361,11 @@ rectangles, 3D part, HUD), `NFSPC_GLIDE_CALLERS=<frame>` with `NFSPC_GLIDE_CODE=
   darker for one picture at 120 (section 9). Headlights at night not checked.
 - Network play, force feedback, the software and Direct3D renderers, Knockout and Tournament, tracks other than
   Celtic Ruins and Hometown, and cameras other than cockpit and chase were not each checked.
+
+## 11. The menus' pointer (2026-12-25)
+
+- Two pointers, apart, as in NFS III: the game adds up DirectInput movements from its own starting place. Fix:
+  `games/nfs4/pointer.c` over `runtime/win32/menu_pointer_dinput.h`, shared with NFS III. The reader is 0x46d730, the
+  limits and the place are the six ints at 0x689500, a menu item's own place comes through 0x46d630 (from 0x4ec710).
+- Checked with the Windows engine under Wine: main menu, race type, name box, single race, the pause menu at 16:9. The
+  starting lights are in the middle at 16:9 without a change.

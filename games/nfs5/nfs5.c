@@ -8,7 +8,11 @@
 #include <string.h>
 
 const char game_title[] = "Need for Speed Porsche Unleashed (PC)";
+#ifdef NFS5_VEROK_PATCH
+const char game_exe[] = "nfs5.exe";      /* the same 3.5 code; its nfs5.dll (changes made in memory) is not used */
+#else
 const char game_exe[] = "Porsche.exe";
+#endif
 const char game_volume_label[] = "NFS5";
 
 extern const struct x86_fn_entry x86_functions_voodoo2[];

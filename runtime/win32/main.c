@@ -61,7 +61,10 @@ static void load_pe(const uint8_t *d, size_t n) {
             s[k].vsize = k + 1 < nsec ? s[k + 1].va - s[k].va : (s[k].rsize + 0xfff) & ~0xfffu;
     memcpy(M + base, d, 0x400);
     for (unsigned k = 0; k < nsec; k++) {
-        uint32_t len = s[k].rsize < s[k].vsize ? s[k].rsize : s[k].vsize;
+        /* as Windows: the file's data up to the end of the section's last page (NFS V's patched nfs5.exe keeps its import
+         * names there, past the virtual size) */
+        uint32_t page_end = (s[k].vsize + 0xfff) & ~0xfffu, len = s[k].rsize < page_end ? s[k].rsize : page_end;
+        if (s[k].raw + len > n && s[k].raw + s[k].vsize <= n) len = s[k].vsize;
         if (!s[k].raw) continue;          /* uninitialised data (.bss): Watcom gives it a raw size but no file data */
         if (s[k].raw + len > n) x86_fatal("section %u outside the file", k);
         memcpy(M + base + s[k].va, d + s[k].raw, len);

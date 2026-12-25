@@ -55,6 +55,28 @@ class Image:
         return i
 
 
+class GuessedRelocs:
+    """Stands in for a PE's base relocations when its table was stripped (NFS Porsche Unleashed 3.5 as patched by Verok):
+    an address counts as relocated when the 32-bit value there points into the image. Iterating gives the aligned dwords
+    outside the code that point into it (function-pointer tables); a wrong one is dropped later as implausible code.
+    Operands are taken at the place the decoder gives for them (walk)."""
+
+    def __init__(self, im):
+        self.im, self.hi = im, im.lo + len(im.img)
+
+    def __contains__(self, a):
+        return self.im.lo <= a <= self.hi - 4 and self.im.lo + 0x1000 <= self.im.u32(a) < self.hi
+
+    def __iter__(self):
+        im = self.im
+        for k, (v,) in enumerate(struct.iter_unpack('<I', bytes(im.img[:len(im.img) & ~3]))):
+            if im.in_code(v) and not im.in_code(im.lo + 4 * k):
+                yield im.lo + 4 * k
+
+    def __len__(self):
+        return sum(1 for _ in self)
+
+
 def load(path, base=None):
     """(Image, entry). A PE DLL may be relocated to `base`; its exports become extra seeds (im.seeds)."""
     data = open(path, 'rb').read()
@@ -65,6 +87,8 @@ def load(path, base=None):
         im = Image(lo, img, pe.code, relocs, imports, 'pe')
         im.seeds = set(a for a in pe.exports.values() if im.in_code(a))
         im.exports = pe.exports
+        if not relocs:
+            im.relocs = GuessedRelocs(im)
         return im, lo + pe.entry_rva
     le = LE(data)
     lo, img, _ = le.image()
@@ -107,6 +131,12 @@ def jump_table(im, i):
     return out or None
 
 
+def operand_places(i):
+    """Offsets of an instruction's 32-bit displacement and immediate."""
+    e = i.encoding
+    return [o for o, n in ((e.disp_offset, e.disp_size), (e.imm_offset, e.imm_size)) if o and n == 4]
+
+
 def walk(im, f, stats=None, refs=None):
     """Blocks of the function at f. Returns (instruction addresses, jump tables, call targets, ok)."""
     seen, work, jt, calls = set(), [f], {}, set()
@@ -121,7 +151,8 @@ def walk(im, f, stats=None, refs=None):
             if stats is not None:
                 stats[m] += 1
             if refs is not None:
-                for k in range(i.size - 3):
+                guessed = isinstance(im.relocs, GuessedRelocs)
+                for k in operand_places(i) if guessed else range(i.size - 3):
                     if a + k in im.relocs:
                         refs.add(a + k)
             g = set(i.groups)
