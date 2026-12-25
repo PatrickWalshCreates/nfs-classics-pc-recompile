@@ -21,6 +21,7 @@
 0x00448398   # pick the screen mode: the Modern Patch kept at 640 x 480 (render.c)
 0x00448210   # add a mode to the game's Screen Size list: 640 x 480 only (render.c)
 0x00431900   # draw a 2D menu layer (pause menus): never shifted in 16:9 (render.c)
+0x0049bfc0   # move the menus' pointer to a button: not while the mouse is in use (pointer.c)
 0x00435310   # read the menus' mouse pointer: it follows the real mouse (pointer.c)
 0x004e7470   # set a music/sound stream's volume with a fade: the menu music's stop fades faster (loading.c)
 # The patch calls these through tables of function pointers inside the code (0x4263f0, 24 entries, called at 0x426472;
