@@ -1,15 +1,35 @@
-# Need for Speed Classics PC for Mac
+# Need for Speed Classics PC
 
-> **A fork of [sanyokkua/nfs-classics-pc-recompile](https://github.com/sanyokkua/nfs-classics-pc-recompile)**, which did the
-> hard part. This fork adds Windows support and polish; see [CHANGELOG.md](CHANGELOG.md) for what is different. Not
-> affiliated with Electronic Arts. You need your own copy of the games.
+Five classic *Need for Speed* PC games (1996-2000), running natively on Apple Silicon Macs, with Windows on the way. Bring
+your own disc: nothing of the games is included.
 
-Five of Electronic Arts' PC *Need for Speed* games (1996-2000), running natively on Apple Silicon Macs.
+![Need for Speed III, chase view](docs/screenshots/nfs3-race-2.webp)
+
+> **This is a fork of [sanyokkua/nfs-classics-pc-recompile](https://github.com/sanyokkua/nfs-classics-pc-recompile).** The
+> recompiler, the runtime and all five Mac ports are that project's work. This fork's goal is to polish the games one by
+> one, bring them to Windows, and make installing them easy.
+
+## What this fork adds
+
+Work in progress towards version 0.2.0, on the
+[`windows-and-fixes`](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/tree/windows-and-fixes) branch
+([changelog](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/CHANGELOG.md)). **There is no release of this fork yet.**
+
+| | State (2026-12-25) |
+|---|---|
+| **NFS III mouse:** one pointer, exactly where your mouse is, that stays put when a click opens a new screen | Done |
+| **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
+| **Disc images:** `.mdf` images can be read directly | Done |
+| **Lighter installs:** translating NFS III takes about 650 MB of memory; before, it ran out on an 8 GB machine | Done |
+| **Windows:** NFS III runs as a native 64-bit program ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | Early: tested under Wine only, not yet on a Windows PC; no installer |
+| **New installer and launcher** for Mac and Windows | Planned |
+| **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
+| **High Stakes, then Porsche Unleashed:** the same treatment | Planned |
 
 ## What it is
 
-The game's own program, translated from x86 Windows code into C and compiled for your Mac. It is not an emulator: there is
-no virtual PC, the game runs as a normal Mac app, with the disc's own tracks, cars, voices, music and movies. A runtime
+The game's own program, translated from x86 Windows code into C and compiled for your computer. It is not an emulator: there is
+no virtual PC, the game runs as a normal app, with the disc's own tracks, cars, voices, music and movies. A runtime
 stands in for Windows and the PC (DirectDraw, DirectSound, 3Dfx Glide, joystick), with a settings menu over the game. On
 top of that it adds what makes the games play well on a Mac: a sharper picture (1-4x the original resolution), 16:9 and
 16:10 races without black bars, effects (bloom, sharpening, FXAA and more), a controller from the first run, and an
@@ -37,6 +57,8 @@ The PlayStation versions of these games are in a separate project:
 
 ## Status
 
+This section describes the original project's Mac version, which this fork builds on.
+
 **Version 0.1.2** (2026-12-10, Porsche Unleashed fixes: race start, sound, intro movies, gamepad; 0.1.0 was the first public release; [Releases](https://github.com/sanyokkua/nfs-classics-pc-recompile/releases)).
 Tested on an M1 Pro with a controller and the keyboard. All five games are playable at the **Original** frame rate.
 
@@ -52,11 +74,14 @@ Tested on an M1 Pro with a controller and the keyboard. All five games are playa
   tested mode and the default in every game. The in-game labels say "(experimental)".
 - Not checked: whole championships, every track and car, network and split-screen play.
 - It is an experiment, worked on when time allows; it is **not actively supported**.
-- Apple Silicon and **macOS 15 or newer** only, and only the PC editions in the table above (not the PlayStation discs).
+- The Mac version needs Apple Silicon and **macOS 15 or newer**. Only the PC editions in the table above work (not the PlayStation discs).
 
 How it was made, step by step: [NFS SE](docs/PORTING-nfs1.md), [NFS II SE](docs/PORTING-nfs2.md), [NFS III](docs/PORTING-nfs3.md), [NFS High Stakes](docs/PORTING-nfs4.md), [NFS Porsche Unleashed](docs/PORTING-nfs5.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
-## Install and play
+## Install and play (Mac)
+
+Until this fork has its first release, use the original project's installer (0.1.2). It works, without the changes listed
+above.
 
 You need:
 - an **Apple Silicon Mac** (M1 or newer) with **macOS 15 or newer**;
@@ -66,7 +91,7 @@ You need:
 - your own copy of one of the games above (see "Supported copies" below). Nothing of the games is included: the installer
   builds the game on your Mac from your copy.
 
-1. Download `nfs-classics-pc-recompile-<version>.dmg` from [Releases](https://github.com/sanyokkua/nfs-classics-pc-recompile/releases), open it and drag
+1. Download `nfs-classics-pc-recompile-<version>.dmg` from the original project's [Releases](https://github.com/sanyokkua/nfs-classics-pc-recompile/releases), open it and drag
    **Need for Speed Classics PC Installer** to Applications.
 2. **Open it.** The installer isn't notarized by Apple, so the first time macOS refuses. Close that message (don't move it
    to the Trash), go to **System Settings > Privacy & Security**, scroll to the message about it, click **Open Anyway** and
@@ -87,7 +112,7 @@ The app's icon is the game's own (`NFSICONN.ICO`, `NFS2SEA.ICO`, `NFS3.ICO`, `NF
 
 ### Supported copies
 
-A disc image is an `.iso`, or the `.cue` of a data track. A game folder is an installed or copied game with the executable
+A disc image is an `.iso`, or the `.cue` of a data track (from this fork's 0.2.0 on, also an `.mdf`). A game folder is an installed or copied game with the executable
 from the table in it (or in a folder inside it, such as `Game Files`). The installer identifies each executable by its
 SHA-1; any other build is refused with a message that lists what it takes.
 
@@ -212,10 +237,11 @@ To remove a game, delete its app from Applications and its folder.
   picture: the game's own speed test of the computer.  The game's own
   "create player" fails in a copy of an installed game folder that already holds players.
 - **NFS III in 16:9 and 16:10:** the in-car cockpit is stretched to the screen's width (1.2x at 16:10, 1.33x at 16:9);
-  the top panels, mirror and standings stay in the 4:3 middle, and the start-light bar under the mirror sits a little to
-  the left of it. Track shapes changing a short way ahead (pop-in) come from the game's View Distance at Far: Options >
+  the top panels, mirror and standings stay in the 4:3 middle. In 0.1.2 the 3-2-1 countdown and the start-light bar under
+  the mirror sit to the left of the centre (fixed for 0.2.0). Track shapes changing a short way ahead (pop-in) come from the game's View Distance at Far: Options >
   Graphics > Advanced > View Distance Full keeps full detail. High Stakes also defaults to Far: View Distance Full there
   keeps full detail too.
+- **NFS III menus in 0.1.2:** the Mac's pointer shows beside the game's own, at another place (fixed for 0.2.0).
 - **Windowed pacing at 60 and 120 fps** (measured 2026-12-09 on an M1 Pro, 120 Hz screen, other work running on the Mac):
   the picture follows the game's clock, not the screen's refresh, so some pictures made are never shown. NFS III at 120
   makes about 120 a second and shows 82; at 60 it shows 58.5. NFS II SE at 120 shows 85 to 88. High Stakes "60" shows 75
@@ -303,6 +329,8 @@ tools/make_dmg.sh        # the installer DMG, checked by tests/dmg_no_game_code.
 tools/publish_check.sh   # before a push: no game files, nothing large, no secrets
 ```
 
+Windows: see [windows/README.md](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md) on the `windows-and-fixes` branch.
+
 **Diagnostics.** The installer: `NFSPC_IMPORT_ISO=<iso, cue, bin or game folder>`, `NFSPC_INSTALL_DIR=<folder>`,
 `NFSPC_REBUILD=<game id>`, `NFSPC_NO_UI=1`, `NFSPC_BUILD_JOBS=<n>`, `NFSPC_IMPORT_CD=<disc image>` (with a game folder: the
 movies, music and pictures an installed game leaves on its CD, taken from that disc). `tools/make_dmg.sh` makes the DMG
@@ -315,6 +343,7 @@ To everyone whose work this is built on:
 
 | Project | Author | What it gives this port | License |
 |---|---|---|---|
+| [nfs-classics-pc-recompile](https://github.com/sanyokkua/nfs-classics-pc-recompile) | sanyokkua | the project this is a fork of: the recompiler, the runtime and the five ports | GPL-3.0-or-later |
 | [NFSU2Deadware](https://github.com/LeoDeadware/NFSU2Deadware) | LeoDeadware | the installer model, kit and icon scripts the series adapts | MIT |
 | [Dear ImGui](https://github.com/ocornut/imgui) | Omar Cornut | the settings menu's drawing | MIT |
 | [SpeedBreaker](https://github.com/SpeedBreakerProject) | project(u) and contributors | the settings menu's design | GPL-3.0-or-later |
@@ -337,4 +366,4 @@ keep the credit to those projects and their links.**
 Unofficial fan project, not affiliated with or endorsed by the games' developers or publishers (Electronic Arts) or by Microsoft.
 Need for Speed is a trademark of Electronic Arts Inc. Windows is a trademark of Microsoft. This repository and its releases
 contain no game code and no game data: you need your own legally obtained copy of the game, and the game is built from it
-on your own Mac.
+on your own computer.
