@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. The launcher's icon: a road at dusk, own drawing. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="r"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101418"/><stop offset=".62" stop-color="#3a2f2a"/><stop offset="1" stop-color="#e0862a"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#1a1d20"/></linearGradient>
+</defs>
+<g clip-path="url(#r)">
+<rect x="100" y="100" width="824" height="430" fill="url(#s)"/>
+<path d="M100 530 250 452l90 40 120-72 130 78 110-46 224 78z" fill="#14181b"/>
+<rect x="100" y="524" width="824" height="400" fill="#0c0e10"/>
+<path d="M486 524h52l330 400H156z" fill="url(#a)"/>
+<path d="M486 524h5L190 924h-34zM533 524h5l330 400h-34z" fill="#f2f4f6"/>
+<path d="M509 540h6l3 34h-12zM504 594h16l6 58h-28zM494 684h36l11 90h-58zM478 812h68l14 112h-96z" fill="#ffd21f"/>
+</g>
+</svg>

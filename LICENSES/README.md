@@ -9,6 +9,7 @@ here and a row to `THIRD_PARTY_NOTICES.md`; when one is removed, remove both.
 | `GPL-3.0.txt` | the GNU General Public License v3 (same text as `COPYING`) | this project |
 | `MIT-imgui.txt` | Dear ImGui by Omar Cornut | the settings menu (`overlay/third_party/imgui`) |
 | `Apache-2.0-Roboto.txt` | Roboto Medium, the build shipped in Dear ImGui's [`misc/fonts`](https://github.com/ocornut/imgui/tree/master/misc/fonts) (Apache License 2.0; `overlay/fonts/LICENSE-Apache-2.0.txt` is the same text) | the settings menu's font |
+| `OFL-Archivo.txt` | Archivo by the Archivo Project Authors (SIL Open Font License 1.1) | the launcher's font (`launcher/ui/archivo.woff2`) |
 | `Zlib-SDL3.txt` | SDL3 | window, input, sound (`libSDL3.0.dylib` in the app) |
 | `Apache-2.0-MoltenVK.txt` | MoltenVK by the Khronos Group | Vulkan on Metal (`libMoltenVK.dylib` in the app) |
 | `BSD-3-Clause-Capstone.txt` | Capstone by Nguyen Anh Quynh | the lifter's x86 decoder (kit) |

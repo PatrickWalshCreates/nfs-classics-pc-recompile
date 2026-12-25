@@ -1,0 +1,429 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     The launcher's screens. The window around them (launcher/mac/main.m) sends events to nfs.event({...}) and gets
+     commands through send({cmd: ...}); launcher/README.md lists both. No network, no libraries. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Need for Speed Classics</title>
+<style>
+@font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+:root { --bg: #0c0e10; --line: #2a2f35; --dim: #c3c9d0; --go: #ffd21f; --ink: #14120a; --edge: #8b939c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: #fff; overflow: hidden; }
+body { font: 400 16px/1.45 Archivo, system-ui, sans-serif; user-select: none; -webkit-user-select: none; cursor: default; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+button { font: 600 16px Archivo, sans-serif; color: #fff; border: 1px solid var(--edge); border-radius: 4px; background: rgba(12,14,16,.6);
+  height: 48px; padding: 0 22px; white-space: nowrap; }
+button:hover { background: #2a2f35; }
+button:active { transform: translateY(1px); }
+button.go { background: var(--go); color: var(--ink); border-color: var(--go); font-weight: 800; }
+button.go:hover { background: #ffde55; border-color: #ffde55; }
+button:focus { outline: none; }
+button:focus-visible, .pad button:focus { outline: 3px solid #fff; outline-offset: 3px; }
+button[disabled] { opacity: .5; }
+.big { font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; }
+
+/* the bar over every screen; the window is moved by it */
+#bar { position: fixed; z-index: 5; inset: 0 0 auto 0; height: 56px; padding: 0 16px 0 96px; display: flex; align-items: center; justify-content: space-between; }
+#bar .name { font-weight: 700; font-stretch: 118%; font-size: 17px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+#bar .right { display: flex; gap: 8px; align-items: center; }
+#bar button, #padstate { height: 40px; padding: 0 18px; border: 0; border-radius: 4px; background: rgba(12,14,16,.72); font-size: 15px; font-weight: 600; }
+#bar button:hover { background: #2a2f35; }
+#padstate { display: flex; align-items: center; }
+
+.view { position: fixed; inset: 0; }
+[hidden] { display: none !important; }
+
+/* the library */
+#hero { position: absolute; inset: 0 0 76px 0; }
+#hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .35s; }
+#hero img.on { opacity: 1; }
+#hero.off img { filter: grayscale(1) brightness(.6); }
+#shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,14,16,.72) 0, rgba(12,14,16,0) 130px, rgba(12,14,16,0) 38%, rgba(12,14,16,.9) 70%, var(--bg) 86%); }
+#front { position: absolute; inset: auto 48px 32px 48px; display: flex; flex-direction: column; gap: 34px; }
+#front .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+#title { font-size: clamp(44px, 5.4vw, 84px); line-height: .98; }
+#sub { font-size: 18px; color: #e3e6ea; padding-top: 10px; max-width: 640px; }
+#acts { display: flex; gap: 12px; flex: none; }
+#acts button { height: 60px; font-size: 17px; }
+#acts .go { min-width: 172px; padding: 0 44px; font-size: 22px; font-stretch: 112%; }
+#strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+#strip button { height: auto; padding: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; min-width: 0; }
+#strip button:active { transform: none; }
+#strip .pic { display: block; width: 100%; height: clamp(92px, 15.5vh, 150px); border-radius: 4px; overflow: hidden; outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .12s; }
+#strip .pic i { display: block; width: 100%; height: 100%; border-radius: 4px; background-size: cover; background-position: 50% 45%; }
+#strip .off i { filter: grayscale(1) brightness(.55); }
+#strip button:hover .pic { outline-color: var(--edge); }
+#strip [aria-selected=true] .pic, #strip [aria-selected=true]:hover .pic { outline-color: var(--go); }
+#strip .n { font-size: 16px; font-weight: 700; padding-top: 14px; overflow: hidden; text-overflow: ellipsis; }
+#strip .s { font-size: 14px; font-weight: 400; color: var(--dim); padding-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+#strip .s.y { color: var(--go); }
+
+/* picture on the left, words on the right: adding, building, trouble */
+#work { background: var(--bg); display: grid; grid-template-columns: minmax(320px, 43%) 1fr; z-index: 2; }
+#work .left { position: relative; overflow: hidden; background: #15181b; }
+#work .left img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; }
+#work .left::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,14,16,.6) 0, rgba(12,14,16,0) 130px, rgba(12,14,16,0) 65%, rgba(12,14,16,.92)); }
+#work .cap { position: absolute; z-index: 1; left: 48px; right: 32px; bottom: 44px; }
+#work .cap .t { font-size: 38px; line-height: 1.05; }
+#work .cap .f { color: #e3e6ea; padding-top: 6px; overflow-wrap: anywhere; }
+#work .right { padding: 96px 64px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; overflow: auto; }
+#work h2 { font-size: 38px; line-height: 1.08; }
+#work .lead { font-size: 18px; line-height: 1.5; color: var(--dim); max-width: 560px; padding-top: 14px; }
+#work .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--dim); font-size: 15px; }
+#work .foot .btns { display: flex; gap: 12px; margin-left: auto; }
+.pct { display: flex; justify-content: space-between; align-items: baseline; }
+.pct .n { font-size: 92px; line-height: .9; font-variant-numeric: tabular-nums; }
+.pct .l { color: var(--dim); }
+.track { height: 8px; border-radius: 4px; background: var(--line); margin: 22px 0 14px; overflow: hidden; }
+.track div { height: 100%; width: 0; background: var(--go); border-radius: 4px; transition: width .5s linear; }
+.rows { list-style: none; font-size: 17px; }
+.rows li { display: flex; justify-content: space-between; gap: 24px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.rows li:last-child { border: 0; }
+.rows li span:last-child { color: var(--dim); text-align: right; }
+.rows .now { font-weight: 700; } .rows .now span:last-child { color: var(--go); }
+.rows .later { color: #9aa2ab; }
+.steps { list-style: none; font-size: 18px; }
+.steps li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; min-height: 80px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.steps li:last-child { border: 0; }
+.steps b { font-size: 22px; font-weight: 800; }
+.steps .ok { color: var(--go); font-weight: 700; }
+.drop { border: 2px dashed var(--edge); border-radius: 6px; padding: 40px 28px; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; font-size: 19px; font-weight: 600; }
+.drop small { font-size: 15px; font-weight: 400; color: var(--dim); }
+.msg { font-size: 18px; line-height: 1.5; user-select: text; -webkit-user-select: text; max-width: 600px; }
+
+/* options, about */
+#sheet { z-index: 6; background: rgba(6,7,8,.66); display: flex; justify-content: flex-end; }
+#sheet .in { width: 440px; background: #15181b; padding: 40px 40px 32px; display: flex; flex-direction: column; gap: 22px; overflow: auto; }
+#sheet h2 { font-size: 28px; line-height: 1.1; }
+#sheet .list { display: flex; flex-direction: column; }
+#sheet .list button { height: auto; min-height: 64px; padding: 12px 0; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; white-space: normal; }
+#sheet .list button:hover { color: var(--go); }
+#sheet .list small { display: block; font-weight: 400; font-size: 14px; color: var(--dim); }
+#sheet p { color: var(--dim); font-size: 15px; }
+#sheet .end { margin-top: auto; }
+
+/* a file is held over the window */
+#over { z-index: 8; pointer-events: none; background: rgba(12,14,16,.86); border: 6px solid var(--go); display: grid; place-content: center; text-align: center; gap: 10px; }
+#over .big { font-size: 46px; } #over span:last-child { font-size: 18px; color: var(--dim); }
+@media (max-width: 1060px) { #work .right { padding-left: 40px; padding-right: 40px; } #front { left: 32px; right: 32px; } }
+@media (max-height: 700px) { #work .right { padding-top: 88px; padding-bottom: 28px; } .pct .n { font-size: 68px; } .rows li { padding: 9px 0; } .steps li { min-height: 66px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header id="bar"><div class="name">Need for Speed Classics</div>
+<div class="right"><div id="padstate" hidden>Controller connected</div><button id="addbtn">Add a game</button><button id="aboutbtn">About</button></div></header>
+
+<main id="library" class="view">
+  <div id="hero"></div><div id="shade"></div>
+  <div id="front">
+    <div class="top"><div><h1 id="title" class="big"></h1><p id="sub"></p></div><div id="acts"></div></div>
+    <div id="strip" role="listbox" aria-label="Games"></div>
+  </div>
+</main>
+<section id="work" class="view" hidden aria-live="polite"></section>
+<section id="sheet" class="view" hidden></section>
+<div id="over" class="view" hidden><span class="big">Drop it here</span><span>A disc image, a game folder or a patch</span></div>
+
+<script>
+"use strict";
+const GAMES = [
+  { id: "nfs1", name: "The Need for Speed", full: "Special Edition, 1996", short: "The Need for Speed" },
+  { id: "nfs2", name: "Need for Speed II", full: "Special Edition, 1997", short: "II Special Edition" },
+  { id: "nfs3", name: "Hot Pursuit", full: "Need for Speed III, 1998", short: "III Hot Pursuit" },
+  { id: "nfs4", name: "High Stakes", full: "Need for Speed: High Stakes, 1999", short: "High Stakes",
+    patch: { name: "Modern Patch", by: "VEG", url: "https://veg.by/en/projects/nfs4/", file: "nfs4_modern_patch.7z" } },
+  { id: "nfs5", name: "Porsche Unleashed", full: "Need for Speed: Porsche Unleashed, 2000", short: "Porsche Unleashed",
+    patch: { name: "patch 1.06", by: "Verok", file: "nfs5_pu_patch_1.06.zip",
+      url: "https://community.pcgamingwiki.com/files/file/2708-veroks-verokster-need-for-speed-v-porsche-unleashed-patch-v106/" } },
+];
+const byId = (id) => GAMES.find((g) => g.id === id);
+const $ = (id) => document.getElementById(id);
+const st = { games: {}, sel: null, view: "library", tools: true, version: "", job: null, pair: {} };
+
+function send(m) { window.webkit?.messageHandlers?.native?.postMessage(m); window.nfsSent?.(m); }
+/* el("button.go", {onclick}, "text", child...): no HTML from strings, so a file's name is only ever text */
+function el(spec, props, ...kids) {
+  if (props instanceof Node || typeof props === "string") { kids.unshift(props); props = null; }
+  const [tag, ...cls] = spec.split("."), n = document.createElement(tag);
+  if (cls.length) n.className = cls.join(" ");
+  for (const [k, v] of Object.entries(props || {})) k.startsWith("on") || k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids.filter((k) => k != null && k !== false));
+  return n;
+}
+const pic = (id) => "img/" + id + ".webp";
+
+/* ---- the library */
+function when(t) {
+  if (!t) return "Not raced from here yet.";
+  const day = (d) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000), d = new Date(t * 1000), n = day(new Date()) - day(d);
+  return "Last raced " + (n <= 0 ? "today" : n === 1 ? "yesterday" : n < 7 ? "on " + d.toLocaleDateString("en", { weekday: "long" })
+    : "on " + d.toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })) + ".";
+}
+function status(g) {
+  const s = st.games[g.id] || {};
+  if (s.running) return ["Racing now", 1];
+  if (s.installed) return ["Ready to race", 0];
+  const p = st.pair[g.id];
+  if (p && (p.disc || p.patch)) return ["Needs one more file", 1];
+  return ["Add your disc", 0];
+}
+function library() {
+  const g = byId(st.sel), s = st.games[g.id] || {}, hero = $("hero");
+  if (!hero.children.length) for (const x of GAMES) hero.append(el("img", { src: pic(x.id), alt: "", id: "h-" + x.id }));
+  for (const x of GAMES) $("h-" + x.id).classList.toggle("on", x === g);
+  hero.classList.toggle("off", !s.installed);
+  $("title").textContent = g.name;
+  $("sub").textContent = g.full + ". " + (s.installed ? when(s.played) : g.patch
+    ? "Bring your own disc, and a free fan patch this game needs." : "Bring your own disc to play it.");
+  $("acts").replaceChildren(...(s.installed
+    ? [el("button", { onclick: () => options(g.id) }, "Options"),
+       el("button.go", { id: "race", onclick: () => play(g.id) }, s.running ? "Back to it" : "Race")]
+    : [el("button.go", { id: "race", onclick: () => add(g.id) }, "Add your disc")]));
+  const strip = $("strip"), had = document.activeElement?.dataset?.id;
+  strip.replaceChildren(...GAMES.map((x) => {
+    const on = st.games[x.id]?.installed, [text, y] = status(x);
+    const b = el("button" + (on ? "" : ".off"), { role: "option", "aria-selected": String(x === g), tabIndex: x === g ? 0 : -1,
+      onclick: () => select(x.id), ondblclick: () => on && play(x.id) },
+      el("span.pic", el("i", { style: `background-image:url(${pic(x.id)})` })), el("span.n", x.short), el("span.s" + (y ? ".y" : ""), text));
+    b.dataset.id = x.id;
+    return b;
+  }));
+  if (had) strip.querySelector(`[data-id=${g.id}]`).focus();
+}
+function select(id) { if (st.sel !== id) { st.sel = id; send({ cmd: "selected", game: id }); } library(); }
+function play(id) { send({ cmd: "play", game: id }); }
+function show(view) {
+  st.view = view;
+  $("work").hidden = view !== "work";
+  $("addbtn").hidden = view === "work";
+  if (view === "library") { st.job = null; library(); }
+}
+
+/* ---- the picture-and-words screens */
+function work(o) {       /* {game, cap, head, lead, body: [...], foot, btns: [...]} */
+  const g = byId(o.game || st.sel);
+  $("work").replaceChildren(
+    el("div.left", el("img", { src: pic(g.id), alt: "" }), el("div.cap", el("div.t.big", o.title || (o.game ? g.name : "Your disc")), el("div.f", o.cap || (o.game ? g.full : "")))),
+    el("div.right", el("div", el("h2.big", o.head), o.lead && el("p.lead", o.lead)), el("div", ...(o.body || [])),
+      el("div.foot", el("span", o.foot || ""), el("div.btns", ...(o.btns || [])))));
+  $("sheet").hidden = true;
+  show("work");
+  if (o.focus !== false) (document.querySelector("#work .go") || document.querySelector("#work .btns button"))?.focus({ focusVisible: false });
+}
+const back = (text = "Back") => el("button", { onclick: () => show("library") }, text);
+const pick = (text, cls = "button") => el(cls, { onclick: () => send({ cmd: "pick" }) }, text);
+
+function add(id) {
+  if (!st.tools) return tools();
+  const g = id && byId(id);
+  if (g?.patch) return needs(id);
+  st.want = id || null;
+  work({ game: id, head: g ? "Add your disc" : "Add a game",
+    lead: "You need your own copy. It's read once and never changed, and nothing is uploaded.",
+    body: [el("div.drop", "Drop a disc image or game folder anywhere on this window", el("small", "An .iso, .mdf, or .cue with its .bin. A CD in a drive works too: choose the disc."), pick("Choose a file or folder", "button.go"))],
+    btns: [back()] });
+}
+/* High Stakes and Porsche: a disc and a patch, in any order */
+function needs(id, said) {
+  const g = byId(id), p = st.pair[id] ||= {}, both = p.disc && p.patch;
+  const step = (n, text, right) => el("li", el("b", String(n)), el("span", text), right);
+  const done = (f) => el("span.ok", { title: f }, "Added");
+  work({ game: id, cap: p.disc ? "Found on " + base(p.disc) : g.full,
+    head: p.disc && !p.patch ? "Right disc. One more file." : p.patch && !p.disc ? "Got the patch. Now the disc." : "Two things for this one",
+    lead: said || "Copy protection locks this disc's game program, so it can't be built from the disc alone. A free fan patch brings one that can.",
+    body: [el("ol.steps", { role: "list" },
+      step(1, "Your " + g.name + " disc", p.disc ? done(p.disc) : pick("Choose disc")),
+      step(2, "Download " + g.patch.by + "'s " + g.patch.name + ". Don't open it.", p.patch ? null : el("button", { onclick: () => send({ cmd: "open", url: g.patch.url }) }, "Open the page")),
+      step(3, "Drop the downloaded file here (" + g.patch.file + ")", p.patch ? done(p.patch) : pick("Choose file")))],
+    foot: "Already have a patched game folder? Drop that instead.", btns: [back()] });
+  if (both) start({ game: id, disc: p.disc, patch: p.patch });
+}
+const base = (p) => p.replace(/\/+$/, "").split("/").pop();
+
+function identified(r) {
+  if (st.job) return;
+  const g = r.game && byId(r.game), here = st.games[r.game]?.installed;
+  if (g) st.sel = r.game;
+  if (r.kind === "game") {
+    if (r.missing?.length) return work({ game: r.game, cap: "Found in " + r.name, head: "Some of it is still on the disc",
+      lead: "This folder is missing " + r.missing.join(", ").replace(/, ([^,]*)$/, " and $1") + ". The game runs without them. To have everything, add the disc image too.",
+      btns: [back("Cancel"), el("button", { onclick: () => start({ game: r.game, src: r.path }) }, "Go on without"),
+        el("button.go", { onclick: () => send({ cmd: "pick", cdFor: r.path, game: r.game }) }, "Add the disc")] });
+    if (here) return work({ game: r.game, cap: "Found on " + r.name, head: g.name + " is already installed",
+      lead: "You can replace it with this copy. Your saves and settings stay.",
+      btns: [back("Keep what I have"), el("button.go", { onclick: () => start({ game: r.game, src: r.path }) }, "Replace it")] });
+    return start({ game: r.game, src: r.path });
+  }
+  if (r.kind === "protected") { (st.pair[r.game] ||= {}).disc = r.path; return needs(r.game); }
+  if (r.kind === "patch") { (st.pair[r.game] ||= {}).patch = r.path; return needs(r.game); }
+  work({ game: null, cap: r.name, head: "That one won't work", lead: r.message,
+    body: [el("p.lead", "What does: an .iso, .mdf or .cue of one of these five PC games, an installed game folder, or one of the two patches.")],
+    btns: [back(), pick("Choose another", "button.go")] });
+}
+
+/* ---- building */
+const PHASES = ["Check your copy", "Copy tracks, cars and music", "Build the game for this Mac", "Add it to your apps"];
+function start(job) {
+  st.job = { ...job, t0: Date.now(), pct: 0, max: 0, phase: 0 };
+  const g = byId(job.game), again = job.rebuild;
+  const rows = PHASES.map((t, i) => el("li.later", { id: "ph" + i }, el("span", t), el("span", "")));
+  work({ game: job.game, cap: again ? g.full : "From " + base(job.disc || job.src), head: "Building your game", focus: false,
+    lead: again ? "This uses the files you already added. Your saves and settings stay."
+      : "This happens once. After that it opens like any other app, and you can put the disc away.",
+    body: [el("div.pct", el("div.n.big", { id: "pn" }, "0%"), el("div.l", { id: "pl" }, "")), el("div.track", el("div", { id: "pt" })), el("ul.rows", { role: "list" }, ...rows)],
+    foot: "You can keep using your Mac.", btns: [el("button", { onclick: () => { st.job && (st.job.stopped = 1); send({ cmd: "stop" }); } }, "Stop")] });
+  phase(0, "Working");
+  send({ cmd: "install", ...job });
+}
+function phase(k, note) {
+  PHASES.forEach((_, i) => {
+    const li = $("ph" + i);
+    if (!li) return;
+    li.className = i < k ? "" : i === k ? "now" : "later";
+    li.lastChild.textContent = i < k ? "Done" : i === k ? note || "Working" : i === k + 1 ? "Next" : "";
+  });
+}
+function progress(e) {
+  const j = st.job;
+  if (!j) return;
+  /* a disc and a patch are put together first: that is the first fifth */
+  const p = Math.min(99, Math.round(j.patch ? (e.stage === "prepare" ? e.pct * .2 : 20 + e.pct * .8) : e.pct));
+  j.max = Math.max(j.max, p);
+  $("pn").textContent = j.max + "%";
+  $("pt").style.width = j.max + "%";
+  const mb = /\((\d+) MB of (\d+) MB\)/.exec(e.text || ""), files = /\((\d+) of (\d+) files\)/.exec(e.text || "");
+  if (/Command Line Tools/.test(e.text)) phase(0, "Waiting for Apple's tools");
+  else if (e.stage === "prepare" || e.pct < 31) phase(e.pct < 2 && e.stage !== "prepare" ? 0 : 1, mb ? mb[1] + " of " + mb[2] + " MB" : "Working");
+  else if (e.pct < 92) {
+    phase(2, files ? files[1] + " of " + files[2] + " parts" : "Working");
+    /* the compile's own pace: measured from its first parts, shown when it means something */
+    if (files) {
+      const n = +files[1], all = +files[2];
+      if (!j.c0) j.c0 = { t: Date.now(), n };
+      else if (n - j.c0.n >= 4 && n < all) {
+        const s = (Date.now() - j.c0.t) / (n - j.c0.n) * (all - n) / 1000;
+        $("pl").textContent = s > 90 ? "About " + Math.round(s / 60) + " minutes left" : s > 45 ? "About a minute left" : "Less than a minute left";
+      } else if (n >= all) $("pl").textContent = "Nearly there";
+    }
+  } else phase(3);
+}
+function done(e) {
+  const j = st.job;
+  if (!j) return;
+  st.job = null;
+  const g = byId(j.game);
+  if (j.stopped) return show("library");
+  if (e.ok) {
+    delete st.pair[j.game];
+    return work({ game: j.game, head: "Ready to race", lead: "It's in your Applications folder too. In the game, F1 opens the picture, sound and controller settings.",
+      btns: [back("Not now"), el("button.go", { onclick: () => { show("library"); play(j.game); } }, "Race")] });
+  }
+  if (j.patch) st.pair[j.game] = {};
+  work({ game: j.game, head: "It didn't build", lead: e.error || "Something went wrong while building " + g.name + ".",
+    body: [el("p.lead", st.games[j.game]?.installed ? "The version you had is still there and still works." : "Nothing was installed. Your disc is fine.")],
+    btns: [back(), el("button", { onclick: () => send({ cmd: "reveal", what: "log" }) }, "Show the log"), el("button.go", { onclick: () => j.patch ? needs(j.game) : start({ game: j.game, src: j.src, rebuild: j.rebuild, cd: j.cd }) }, "Try again")] });
+}
+function tools() {
+  work({ game: null, title: "Setup", cap: "You only do this once", head: "First, Apple's build tools", lead: "The games are built on your Mac with Apple's free Command Line Tools. Click Install, then agree in Apple's window. The download takes a few minutes.",
+    foot: st.toolsAsked ? "Waiting for Apple's installer. This screen moves on by itself." : "",
+    btns: [back("Not now"), el("button.go", { disabled: !!st.toolsAsked, onclick: () => { st.toolsAsked = 1; send({ cmd: "tools" }); tools(); } }, st.toolsAsked ? "Installing" : "Install")] });
+}
+
+/* ---- options, about */
+function sheet(head, text, list, end) {
+  st.from = document.activeElement;
+  const row = ([t, d, f]) => el("button", { onclick: () => { $("sheet").hidden = true; f(); } }, t, el("small", d));
+  $("sheet").replaceChildren(el("div.in", { role: "dialog", "aria-modal": "true", "aria-label": head }, el("h2.big", head), el("p", text), el("div.list", ...list.map(row)), end && el("p", end),
+    el("button.end", { onclick: closeSheet }, "Close")));
+  $("sheet").hidden = false;
+  $("sheet").querySelector("button").focus({ focusVisible: false });
+}
+function closeSheet() { $("sheet").hidden = true; st.from?.isConnected && st.from.focus({ focusVisible: false }); }
+function options(id) {
+  const g = byId(id);
+  sheet(g.name, "Picture, sound and controller settings are inside the game: press F1 while it's running.", [
+    ["Rebuild", "Makes the game again from the files it already has, with this version's fixes. Saves stay.", () => start({ game: id, rebuild: true })],
+    ["Add another copy", "Replaces the game's files with ones from another disc or folder. Saves stay.", () => add(id)],
+    ["Show saves", "Opens the folder with your saves in Finder.", () => send({ cmd: "reveal", what: "saves", game: id })],
+    ["Show the app", "Finds it in Finder, to put it in the Dock or remove it.", () => send({ cmd: "reveal", what: "app", game: id })]]);
+}
+function about() {
+  sheet("Need for Speed Classics", "Version " + (st.version || "unknown") + ". It holds no game code or data: every game is built on this Mac from your own copy.", [
+    ["Source code", "Free software under the GNU GPL 3 or later.", () => send({ cmd: "open", url: "https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile" })],
+    ["The original project", "The recompilation this is built on, by sanyokkua.", () => send({ cmd: "open", url: "https://github.com/sanyokkua/nfs-classics-pc-recompile" })],
+    ["Licences", "SDL, MoltenVK, Capstone, Dear ImGui, Archivo and others.", () => send({ cmd: "reveal", what: "licenses" })],
+    ["Build log", "What happened in the last build.", () => send({ cmd: "reveal", what: "log" })]],
+    "Need for Speed belongs to Electronic Arts, which has nothing to do with this project.");
+}
+
+/* ---- from the window */
+window.nfs = { event(e) {
+  if (e.type === "state") {
+    const first = !st.sel, had = st.tools;
+    st.games = e.games; st.version = e.version; st.tools = e.tools;
+    if (first) st.sel = byId(e.selected)?.id || GAMES.find((g) => e.games[g.id]?.installed)?.id || "nfs3";
+    if (st.view === "library") library();
+    if (!had && e.tools && st.toolsAsked) { st.toolsAsked = 0; add(null); }
+  } else if (e.type === "over") $("over").hidden = !e.on || !!st.job;
+  else if (e.type === "checking") { if (!st.job) work({ game: null, cap: base(e.path), head: "Having a look", lead: "Checking which game this is.", btns: [back("Cancel")] }); }
+  else if (e.type === "identified") { if (st.view === "work") identified(e); }
+  else if (e.type === "cd") start({ game: e.game, src: e.src, cd: e.path });
+  else if (e.type === "tools") tools();
+  else if (e.type === "progress") progress(e);
+  else if (e.type === "done") done(e);
+  else if (e.type === "failed") { st.job = null; work({ game: e.game || null, head: "It didn't open", lead: e.error, btns: [back()] }); }
+} };
+
+/* ---- keys and controller: arrows move, Enter or A chooses, Esc or B goes back */
+function move(d) {
+  if (!$("sheet").hidden || st.view === "work") {
+    const all = [...document.querySelectorAll((!$("sheet").hidden ? "#sheet" : "#work") + " button:not([disabled])")];
+    if (all.length) all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
+    return;
+  }
+  const k = GAMES.findIndex((g) => g.id === st.sel);
+  select(GAMES[Math.max(0, Math.min(GAMES.length - 1, k + d))].id);
+}
+function goBack() { if (!$("sheet").hidden) closeSheet(); else if (st.view === "work" && !st.job) show("library"); }
+function choose() {
+  const a = document.activeElement;
+  if (!$("sheet").hidden || st.view === "work") { if (a?.tagName === "BUTTON") a.click(); } else $("race")?.click();
+}
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key], a = document.activeElement;
+  document.body.classList.remove("pad");
+  if (k) { e.preventDefault(); move(k); }
+  else if (e.key === "Escape") goBack();
+  else if (e.key === "Enter" && (st.view === "library" && $("sheet").hidden) && (!a || a === document.body || a.dataset.id)) { e.preventDefault(); choose(); }
+  else if (e.key === "Tab" && !$("sheet").hidden) { e.preventDefault(); move(e.shiftKey ? -1 : 1); }
+});
+let held = 0;
+function pads() {
+  const p = [...(navigator.getGamepads?.() || [])].find((x) => x && x.connected);
+  $("padstate").hidden = !p;
+  if (p && document.hasFocus()) {
+    const b = (n) => p.buttons[n]?.pressed, x = p.axes[0] || 0, y = p.axes[1] || 0;
+    const now = b(0) ? 1 : b(1) ? 2 : b(14) || b(12) || x < -.6 || y < -.6 ? 3 : b(15) || b(13) || x > .6 || y > .6 ? 4 : b(9) && !$("sheet").hidden ? 2 : b(3) ? 5 : 0;
+    if (now && now !== held) {
+      document.body.classList.add("pad");
+      if (now === 1) choose(); else if (now === 2) goBack(); else if (now === 5) { if (st.view === "library" && st.games[st.sel]?.installed) options(st.sel); } else move(now === 3 ? -1 : 1);
+    }
+    held = now;
+  }
+}
+setInterval(pads, 40);
+$("addbtn").onclick = () => add(null);
+$("aboutbtn").onclick = about;
+$("sheet").onclick = (e) => { if (e.target === $("sheet")) closeSheet(); };
+$("bar").addEventListener("mousedown", (e) => { if (!e.target.closest("button")) send({ cmd: "drag" }); });
+$("bar").addEventListener("dblclick", (e) => { if (!e.target.closest("button")) send({ cmd: "zoom" }); });
+addEventListener("contextmenu", (e) => e.preventDefault());
+send({ cmd: "ready" });
+</script>
+</body>
+</html>
