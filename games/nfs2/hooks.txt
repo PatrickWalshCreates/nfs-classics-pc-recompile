@@ -10,3 +10,5 @@
 0x00422830   # the movie player (eax: the file name): Intro Movie Skip (nfs2.c)
 0x00449d40   # the camera's view for a picture (eax camera, edx out: position, matrix, translation; ebx view): 60 / 120 fps (fps60.c)
 0x00451d00   # the 130 Hz timer callback: the time the 65 Hz count changes (fps60.c)
+0x00420620   # read the mouse: the menus' pointer is where the real one is (pointer.c)
+0x004208b0   # place the pointer on a menu item: waits while the mouse is in use (pointer.c)

@@ -200,3 +200,22 @@ void dispatch_apply_f(size_t n, dispatch_queue_t q, void *ctx, void (*fn)(void *
     pthread_mutex_unlock(&call_mu);
 }
 #endif
+
+/* ---- dispatch_after_f: a detached thread that sleeps, then calls. When no thread can be made it is called at once. */
+typedef struct { uint64_t ns; void *ctx; void (*fn)(void *); } After;
+static void *after_main(void *p) {
+    After a = *(After *)p;
+    free(p);
+    struct timespec t = { (time_t)(a.ns / 1000000000u), (long)(a.ns % 1000000000u) };
+    nanosleep(&t, NULL);
+    a.fn(a.ctx);
+    return NULL;
+}
+void dispatch_after_f(dispatch_time_t when, dispatch_queue_t q, void *ctx, void (*fn)(void *)) {
+    (void)q;
+    After *a = malloc(sizeof *a);
+    pthread_t th;
+    if (a) *a = (After){ when, ctx, fn };
+    if (!a || pthread_create(&th, NULL, after_main, a)) { free(a); fn(ctx); return; }
+    pthread_detach(th);
+}

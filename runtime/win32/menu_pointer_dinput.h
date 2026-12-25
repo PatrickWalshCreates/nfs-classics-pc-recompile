@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * NFS III and High Stakes: the menus' mouse pointer follows the real one.
+ * NFS II SE, NFS III and High Stakes: the menus' mouse pointer follows the real one.
  *
  * These games keep the pointer they draw themselves: DirectInput gives them movements, which they add up from wherever
  * the pointer was (in 1998 the system's own pointer was hidden, so nothing showed the difference). In a window the two
@@ -10,7 +10,7 @@
  * pad button is pressed, and dropped when the mouse moves on.
  *
  * The including file defines, for its executable: G_PTR (min x, min y, max x, max y, x, y: six ints in a row),
- * MP_READ / MP_READ_ORIG (read the pointer: eax buttons, edx x, ebx y, ecx wheel, each NULL or an int *), MP_MOVE_ORIG
+ * MP_READ / MP_READ_ORIG (read the pointer: eax buttons, edx x, ebx y, ecx wheel (not in NFS II SE), each NULL or an int *), MP_MOVE_ORIG
  * (place the pointer: eax x, edx y) and MP_WIDE_EXT() (the extra width on each side of the picture shown now). */
 #include <math.h>
 #include <string.h>

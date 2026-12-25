@@ -177,3 +177,5 @@ patch 0x0044ab66 0x50bae4 0x180d0000
 patch 0x0043e5c4 0x1e 0x2e
 # The sky's panel window starts 4 1/8 panels left of the heading instead of 3 1/8 (render.c, f_0043b298).
 patch 0x0043b2b3 0x320000 0x420000
+0x0049bb7c   # the window procedure: the system pointer goes, the game draws its own; a move that waited (pointer.c)
+0x004772bc   # place the pointer on a screen's default item: waits while the mouse is in use (pointer.c)

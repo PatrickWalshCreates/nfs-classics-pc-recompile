@@ -638,3 +638,11 @@ and a pulled pad reads as a pad at rest). The game drives no force feedback, so 
 counter sits under the game's top bar (`host_set_fps_spot`). Skip Intro Movies has no hook: TITLE.TGV is the game's CD
 check and a missing EA.TGV stops it, so skipping needs a code hook on the movie call. Not verified: car logs under load
 (two runs of one binary diverge after the first input).
+
+## The menus' pointer (2026-12-25)
+
+- The game's arrow was in the right place, with the system's arrow over it, and a new screen took it to the default item
+  until the mouse moved again. `games/nfs1/pointer.c`: the system's arrow goes at the first mouse message (window procedure
+  0x49bb7c); the game's own placing (0x4772bc) waits while the mouse is in use and is made at the next key or pad press.
+- Checked with the Windows engine under Wine: main menu, name box, Control Central, Car Showcase, a race's start, its
+  pause menu. The Windows compat layer got `dispatch_after_f` for the short Enter and Esc taps.

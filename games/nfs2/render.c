@@ -20,6 +20,7 @@ static int scale = 3, wide = 1;     /* wide: 0 4:3, 1 16:9, 2 16:10 (settings.in
 static int ar_w(void) { return wide == 1 ? 16 : wide == 2 ? 16 : 4; }
 static int ar_h(void) { return wide == 1 ? 9 : wide == 2 ? 10 : 3; }
 #define EXT ((480.0f * ar_w() / ar_h() - 640) / 2)   /* 480.0f * 16 / 9: the same float as before 16:10 */
+float nfs2_wide_ext(void) { return wide ? EXT : 0; }     /* the extra width on each side, menus included */
 static float arg_f(X86 *c, int n) { uint32_t v = rd32(c->r[ESP] + 4 + 4 * (uint32_t)n); float f; memcpy(&f, &v, 4); return f; }
 static int main_view(X86 *c, int x1, int y1) {
     return wide && arg_f(c, 0) == 0 && arg_f(c, 1) == 0 && arg_f(c, x1) == 640 && arg_f(c, y1) == 480;

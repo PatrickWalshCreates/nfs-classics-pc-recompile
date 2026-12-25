@@ -515,3 +515,10 @@ horizon hud mirror music sfx brightness), `NFSPC_SKIP_INTRO=1`, `NFSPC_TEST_MOVI
 - Network, serial and modem play; force feedback; the PowerVR (`sgl.dll`) path; the software build `NFS2SEN.EXE`.
 - The whole championship mode was not played.
 - Settings rows: all proven in a race ([settings-audit-nfs2.md](settings-audit-nfs2.md)); not on an external display.
+
+## The menus' pointer (2026-12-25)
+
+- Two pointers, apart, as in NFS III: `games/nfs2/pointer.c` over `runtime/win32/menu_pointer_dinput.h`. The reader is
+  0x420620, the limits and the place are the six ints at 0x4e6700, a menu item's own place comes through 0x4208b0.
+- Checked with the Windows engine under Wine: main menu, a race at 16:9 (the start lights are in the middle). The pause
+  menu has no pointer of its own.

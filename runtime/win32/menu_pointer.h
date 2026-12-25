@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * For a game that draws its own mouse pointer in its menus (NFS III, High Stakes, Porsche Unleashed): the system's
+ * For a game that draws its own mouse pointer in its menus (every game here): the system's
  * pointer is an empty picture over the window while the game draws one, and the usual arrow in the port's own menu (F1)
  * and outside the window. Also says whether the last input was the mouse's.
  * A header, not a runtime file: a game's files are compiled on the player's Mac, without SDL's headers. */
@@ -21,6 +21,7 @@ void win32_cursor(int *x, int *y, uint32_t *buttons);   /* user32.c: the real mo
 
 static int mp_mouse_used;           /* the last input was the mouse's, not a key's or the pad's */
 static uint64_t mp_poll_ms;         /* the game asked for its pointer: it is in a menu */
+static int mp_always;               /* the game draws one wherever it shows a menu, and says no more than that */
 
 static inline int menu_pointer_mouse_used(void) { return __atomic_load_n(&mp_mouse_used, __ATOMIC_RELAXED); }
 
@@ -40,7 +41,7 @@ static bool mp_watch(void *user, void *event) {
         if (!blank) return true;
     }
     uint64_t at = __atomic_load_n(&mp_poll_ms, __ATOMIC_RELAXED);
-    int want = at && SDL_GetTicks() - at < 500 && !overlay_is_open();
+    int want = at && (mp_always || SDL_GetTicks() - at < 500) && !overlay_is_open();
     if (want != is_blank) SDL_SetCursor(want ? blank : arrow);
     is_blank = want;
     return true;
