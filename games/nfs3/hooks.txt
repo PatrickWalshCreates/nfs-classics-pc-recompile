@@ -9,6 +9,8 @@
 0x004bf1b0   # set the clip rectangle (stdcall: x0, y0, x1, y1, near, far): 16:9 (render.c)
 0x004bc160   # the 3D part of a race view: the 16:9 shift ends there (render.c)
 0x004c1e20   # draw a 2D shape (HUD, mirror frame): never shifted in 16:9 (render.c)
+0x00482620   # the race's 3D letters (3 2 1, messages): never shifted in 16:9 (render.c)
+0x0048c0e0   # the light bar under the mirror: never shifted in 16:9 (render.c)
 0x0049bf60   # draw the map route: never shifted in 16:9 (render.c)
 0x00489240   # the in-car dashboard picture: over the whole 16:9 width (render.c)
 0x004880b0   # the in-car tachometer and speedometer needles: 4:3 scale on the stretched dials (render.c)
@@ -17,3 +19,4 @@
 0x00448210   # add a mode to the game's Screen Size list: 640 x 480 only (render.c)
 0x00431900   # draw a 2D menu layer (pause menus): never shifted in 16:9 (render.c)
 0x004e7470   # set a music/sound stream's volume with a fade: the menu music's stop fades faster (loading.c)
+0x00435310   # read the menus' mouse pointer: it follows the real mouse (pointer.c)

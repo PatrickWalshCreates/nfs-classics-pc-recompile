@@ -39,6 +39,7 @@ static void sync_wide(void) {
     if (w != wide) { wide = w; apply_size(); }
 }
 void nfs3_render_race_end(void) { sync_wide(); }
+float nfs3_wide_ext(void) { return wide ? ext : 0; }   /* the extra width on each side of the picture shown now */
 static void flag_off(X86 *c, void (*f)(X86 *)) {
     uint32_t v = rd32(G_WIDE);
     wr32(G_WIDE, 0);
@@ -148,6 +149,13 @@ extern void orig_f_004c1e20(X86 *c);
 void f_004c1e20(X86 *c) { unshifted(c, orig_f_004c1e20); }
 extern void orig_f_0049bf60(X86 *c);
 void f_0049bf60(X86 *c) { unshifted(c, orig_f_0049bf60); }
+/* 0x482620 draws the race's 3D letters (the start's 3 2 1 and the other big messages; the only caller of the letter
+ * drawer 0x475b50) and 0x48c0e0 the light bar under the mirror. Both work out positions in the 4:3 middle themselves:
+ * shifted with the road, they sat EXT left of the centre in 16:9 and 16:10 */
+extern void orig_f_00482620(X86 *c);
+void f_00482620(X86 *c) { unshifted(c, orig_f_00482620); }
+extern void orig_f_0048c0e0(X86 *c);
+void f_0048c0e0(X86 *c) { unshifted(c, orig_f_0048c0e0); }
 /* 0x431900 draws a 2D menu layer (the pause menus' panel, title bar and buttons, also over a 16:9 race picture whose
  * projection set the shift); its perspective vertices are screen positions too */
 extern void orig_f_00431900(X86 *c);
