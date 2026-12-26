@@ -284,6 +284,11 @@ def check():
         out = subprocess.run([exe], stdout=subprocess.PIPE, **QUIET)
         if out.returncode or out.stdout.split() != [b"made", b"here", b"1.414214"]:
             raise RuntimeError("the program does not run: %r" % out)
+    # the lifter's decoder
+    sys.path.insert(0, os.path.join(KIT, "recomp"))
+    import capstone
+    if [i.mnemonic for i in capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(b"\x55\xc3", 0)] != ["push", "ret"]:
+        raise RuntimeError("the decoder does not work")
     # every game's own files and the loader (the translated code needs a player's disc)
     n = 0
     for c in sorted(glob.glob(os.path.join(KIT, "games", "*", "*.c"))) + [os.path.join(KIT, "runtime", "win32", "main.c")]:

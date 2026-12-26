@@ -102,7 +102,6 @@ jobs:
           python -m pip install -q --target tests pycdlib
           & "$env:APP\kit\python\python.exe" -X utf8 "$env:APP\kit\win\run.py" tests\import_disc_test.py
           if ($LASTEXITCODE) { throw "failed" }
-          & "$env:APP\kit\python\python.exe" -X utf8 "$env:APP\kit\win\run.py" "$env:APP\kit\recomp\x86lift.py" --help
       - name: The launcher
         shell: pwsh
         run: |
