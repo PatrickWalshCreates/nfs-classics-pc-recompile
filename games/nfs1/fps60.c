@@ -224,10 +224,10 @@ int nfs1_fps60_picture_ok(void) {
 
 /* one picture at t (the objects as before the step's drawing, the poses at t); put back afterwards */
 static int in_blend;
-void orig_f_004640d0(X86 *c);
+void nfs1_music_service(X86 *c);        /* music.c */
 void f_004640d0(X86 *c) {                /* the sound streams' service: once per step, not in the pictures in between */
     if (in_blend) { c->r[ESP] += 4; return; }
-    orig_f_004640d0(c);
+    nfs1_music_service(c);
 }
 
 static uint32_t entry_regs[8];          /* the frame function's arguments (Watcom passes them in registers) */

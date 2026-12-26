@@ -10,6 +10,11 @@ Press Update; your saves and settings stay.
 
 - **The launcher (new, in place of the installer app):** one window for all five games: race, add a copy by dropping it in, rebuild. High
   Stakes and Porsche Unleashed build from the disc image and the patch as downloaded; nothing to unpack or put together.
+- **NFS SE, the freeze at the finish line:** on a point-to-point track the race stopped for good as the car reached the
+  checkpoint. The port loads the road further ahead than the 1996 game, past the end of the track's file. Fixed for both view
+  distances.
+- **NFS SE, the random freeze in a race:** two of the game's threads could take the same block of music at once; the music's place
+  was lost and the race waited for it for good. A bug of the 1996 game that today's computers hit far more often.
 - **Updates:** when an installed game was built by an earlier version, the launcher says so, and one button updates every game
   that is behind. Your saves stay.
 - **Need for Speed III, mouse:** one pointer instead of two, exactly where the mouse is, also in the 16:9 pause menu. It

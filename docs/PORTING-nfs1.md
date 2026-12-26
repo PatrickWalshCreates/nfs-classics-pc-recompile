@@ -670,3 +670,25 @@ the flags, as 0x432e48 does (`games/nfs1/cheats.c`).
 
 Checked 2026-12-26 (Windows build under Wine): Lost Vegas in the track list, the Warrior chosen and raced to 145 mph on City, Rally
 and Mirror offered. Not checked: Lost Vegas raced; the unlocks after a restart.
+
+## Two freezes in a race (2026-12-26)
+
+Found on a real Windows PC (0.2.0 before release: "crossed the finish line, everything froze"; again at a checkpoint) and with a native
+Linux test build under gdb. The hang seen once in the 0.1.2 play-test may have been either.
+
+**The finish line** (`distance.c`). The streaming window raised from 30 to 46 slices for the long view distance asks for slices past the
+end of a point-to-point track's file. 0x43e244 checks each slice for the mark "TRKD"; without it, it takes the file as
+damaged and waits for a key (0x477008). Coastal 1 has slices 0-479 and its finish at slice 434: 434 + 46 = 480, so every race
+stopped at the line, 0.0 miles to go. Now a slice past the end is left out, as the game leaves out those before the start, and Long
+draws no further than the file.
+
+**The music** (`music.c`). 0x48bcfc takes the next block of the music stream: it read the block's size, then took the stream's mutex,
+then moved the read pointer by that size. With another thread's call in between, the pointer moved by the wrong block's size.
+In the stopped game: queue one block of 0x5d9 bytes at 0x21042269, read pointer 0x21042837, 0xb short (the block before was
+0x5ce). No block was found again and 0x4640d0 waits until the queue is full or empty. Now the mutex comes first, and the
+services that share one global (0x52481c) run one at a time.
+
+Checked 2026-12-26, the race of the report (Coastal 1, head to head, gas held), Linux build: before, stopped in the music at 105 s
+of race time (twice, once with thread switches made 50 times as frequent) or at the finish line (every run that reached it,
+2 of 2); after, past those points and to the results screen with Original and Long view distance. Not checked: the other tracks' finishes, a real
+Windows PC, a Mac.
