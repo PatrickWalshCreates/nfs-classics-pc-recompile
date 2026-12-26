@@ -5,9 +5,10 @@ changed. Installed an earlier version? Say so: "open the new installer and choos
 
 ## 0.2.0 — not released yet
 
-The first version of this fork. Installed 0.1.2? Open the new installer and choose Rebuild; your saves and settings stay.
+The first version of this fork. Installed 0.1.2? Open the new app: it finds your games. Choose
+Options, then Rebuild, for each; your saves and settings stay.
 
-- **The launcher (new, not in the DMG yet):** one window for all five games: race, add a copy by dropping it in, rebuild. High
+- **The launcher (new, in place of the installer app):** one window for all five games: race, add a copy by dropping it in, rebuild. High
   Stakes and Porsche Unleashed build from the disc image and the patch as downloaded; nothing to unpack or put together.
 - **Need for Speed III, mouse:** one pointer instead of two, exactly where the mouse is, also in the 16:9 pause menu. It
   no longer jumps when a click opens a new screen. The keyboard and the pad still start on the default button.

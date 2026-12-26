@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The players' DMG: "Need for Speed Classics PC Installer.app" with its kit (the lifter and its decoder, the runtime as a
-# static library, the app's libraries for macOS 15+). No game code and no game data: the installer translates and builds the
+# The players' DMG: "Need for Speed Classics.app", the launcher (launcher/), with its kit (the lifter and its decoder, the runtime as a
+# static library, the app's libraries for macOS 15+). No game code and no game data: the launcher translates and builds the
 # game on the player's Mac from their own disc image or game folder. Checked by tests/dmg_no_game_code.sh before it is
 # called done.
 #   tools/build_deps.sh && tools/make_dmg.sh   -> build/dmg/nfs-classics-pc-recompile-<version>.dmg (+ .sha256)
@@ -18,14 +18,13 @@ NAME="Need for Speed Classics PC"
 SLUG="nfs-classics-pc-recompile"
 # this fork, for the source notice the licence asks for (GitHub sets the variable in its builds)
 SOURCE_REPO="${GITHUB_REPOSITORY:-PatrickWalshCreates/$SLUG}"
-BUNDLE_ID="io.github.sanyokkua.nfs-classics-pc"
 BUILD="${NFSPC_BUILD_DIR:-$ROOT/build}"
-OUT="$BUILD/dmg"; STAGE="$OUT/stage"; APP="$STAGE/$NAME Installer.app"; KIT="$APP/Contents/Resources/kit"
+OUT="$BUILD/dmg"; STAGE="$OUT/stage"; APP="$STAGE/Need for Speed Classics.app"; KIT="$OUT/kit"
 DMG="$OUT/$SLUG-$VERSION.dmg"
 DEPS="$BUILD/deps"
 DEV="${NFSPC_DEV_DMG:-0}"
 if [ "$DEV" != 1 ]; then
-  [ -z "$(git status --porcelain -- runtime recomp games mac installer tools overlay LICENSES CMakeLists.txt VERSION CHANGELOG.md)" ] \
+  [ -z "$(git status --porcelain -- runtime recomp games mac installer launcher tools overlay LICENSES CMakeLists.txt VERSION CHANGELOG.md)" ] \
     || { echo "uncommitted changes in the kit's sources: commit them first"; exit 1; }
 fi
 for f in "$DEPS/lib/libSDL3.0.dylib" "$DEPS/lib/libMoltenVK.dylib" "$DEPS/python/capstone/lib/libcapstone.dylib"; do
@@ -45,32 +44,18 @@ cmake -S . -B "$BUILD/kit" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNFSPC_GEN= -DCM
   -DCMAKE_C_FLAGS="$MAP" -DCMAKE_CXX_FLAGS="$MAP" >/dev/null
 cmake --build "$BUILD/kit" --target pc_runtime
 
-rm -rf "$OUT" && mkdir -p "$APP/Contents/MacOS"
+rm -rf "$OUT" && mkdir -p "$STAGE"
 python3 -I tools/kit.py "$BUILD/kit" "$DEPS" "$KIT"
 mkdir -p "$KIT/mac" "$KIT/licenses"
-cp mac/import_disc.py mac/game_variant.py mac/build_game.sh mac/assemble_app.sh "$KIT/mac/"
-cp installer/install.sh "$APP/Contents/MacOS/installer" && chmod 755 "$APP/Contents/MacOS/installer"
+cp mac/import_disc.py mac/game_variant.py mac/launcher_copy.py mac/build_game.sh mac/assemble_app.sh "$KIT/mac/"
 cp installer/clt.sh installer/progress.js "$KIT/"
 echo "$VERSION" > "$KIT/VERSION"
-cat > "$APP/Contents/Info.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>CFBundleName</key><string>$NAME Installer</string>
-  <key>CFBundleIdentifier</key><string>$BUNDLE_ID.installer</string>
-  <key>CFBundleExecutable</key><string>installer</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>$VERSION</string>
-  <key>LSMinimumSystemVersion</key><string>15.0</string>
-</dict></plist>
-PLIST
 # licences and notices
 cp -R LICENSES/. "$KIT/licenses/"
 [ -f "$DEPS/share/licenses/README-deps.txt" ] && cp "$DEPS/share/licenses/README-deps.txt" "$KIT/licenses/"
 cp COPYING NOTICE THIRD_PARTY_NOTICES.md "$KIT/"
 echo "$NAME for Mac $VERSION ($(git rev-parse --short HEAD)): the source of everything in this kit is https://github.com/$SOURCE_REPO/tree/$(git rev-parse HEAD) (Capstone, SDL3 and MoltenVK as listed in licenses/README-deps.txt)" > "$KIT/SOURCE.txt"
-codesign --force --sign - "$APP" >/dev/null 2>&1
+launcher/mac/make_app.sh "$KIT" installer/install.sh "$VERSION" "$APP"
 cp docs/dmg/read-me-first.txt "$STAGE/Read me first.txt"
 cp THIRD_PARTY_NOTICES.md "$STAGE/Third-party notices.md"
 ln -s /Applications "$STAGE/Applications"

@@ -15,16 +15,18 @@ Work in progress towards version 0.2.0, on the
 [`windows-and-fixes`](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/tree/windows-and-fixes) branch
 ([changelog](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/CHANGELOG.md)). **There is no release of this fork yet.**
 
-| | State (2026-12-25) |
+| | State (2026-12-26) |
 |---|---|
 | **NFS III mouse:** one pointer, exactly where your mouse is, that stays put when a click opens a new screen | Done |
 | **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
 | **Disc images:** `.mdf` images can be read directly | Done |
 | **Lighter installs:** translating NFS III takes about 650 MB of memory; before, it ran out on an 8 GB machine | Done |
 | **Windows:** NFS III runs as a native 64-bit program ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | Early: tested under Wine only, not yet on a Windows PC; no installer |
-| **New installer and launcher** for Mac and Windows | Planned |
+| **One pointer** in the other four games' menus too | Done |
+| **Porsche Unleashed** with Verok's patch 1.06 | Done |
+| **New launcher for Mac:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done, in the next installer |
+| **Launcher and installer for Windows** | Planned |
 | **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
-| **High Stakes, then Porsche Unleashed:** the same treatment | Planned |
 
 ## What it is
 
@@ -313,7 +315,8 @@ flowchart TB
 | `runtime/` | the x86 runtime, Windows layer, Glide and host |
 | `games/` | each game's `game.json` (title, executable hashes) and its own code |
 | `overlay/` | the settings menu (Dear ImGui; Metal or Vulkan backend), its options table and font |
-| `installer/`, `mac/` | the installer app and the scripts it runs on the player's Mac (disc import and check, build, icon, app) |
+| `launcher/` | the app players open ([its README](launcher/README.md)) |
+| `installer/`, `mac/` | the scripts it runs on the player's Mac (disc import and check, build, icon, app) |
 | `tools/` | the installer kit and DMG, the publish check |
 | `tests/` | unit tests and `dmg_no_game_code.sh`: the DMG holds no game code or data |
 | `docs/` | how the port was made, the settings audit, where the vendored upstream came from (`upstream-patches/`) |
@@ -324,8 +327,9 @@ game files and no translated code.
 ### Build from source (macOS, Apple Silicon)
 
 ```sh
+tools/build_here.sh      # all of it, with Homebrew: fetches what is missing, then the two below
 tools/build_deps.sh      # SDL3 for macOS 15, MoltenVK, Capstone -> build/deps
-tools/make_dmg.sh        # the installer DMG, checked by tests/dmg_no_game_code.sh
+tools/make_dmg.sh        # the DMG with the launcher, checked by tests/dmg_no_game_code.sh
 tools/publish_check.sh   # before a push: no game files, nothing large, no secrets
 ```
 

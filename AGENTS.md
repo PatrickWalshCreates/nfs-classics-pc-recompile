@@ -25,13 +25,15 @@ MoltenVK, SDL3). The player supplies their own disc image or installed folder; t
   Vulkan picture and effects, SDL3 input and sound.
 - `games/<id>/`: `game.json` (title, executable SHA-1s, variants), `hooks*.txt`, and the game's own C (`fps60.c`,
   `render.c`, `nfsN.c`, `simtest.c`).
-- `overlay/` settings menu (Dear ImGui). `installer/`, `mac/` the installer app and its import/build/app scripts.
+- `overlay/` settings menu (Dear ImGui). `launcher/` the app players open (its README).
+  `installer/`, `mac/` the import/build/app scripts it runs.
 - `tools/` kit, DMG, publish check. `tests/` tests. `docs/` porting logs, research, settings audits.
 
 ## Build, test, DMG
 
 - Dependencies: `tools/build_deps.sh` (SDL3, MoltenVK, Capstone into `build/deps`).
-- Test through a dev DMG and the installer. There is no ctest: the tests are plain scripts in `tests/`.
+- Test through a dev DMG and the launcher. There is no ctest: the tests are plain scripts in `tests/`.
+- Everything on one Mac with Homebrew: `tools/build_here.sh`.
 - Release DMG: `tools/make_dmg.sh` (needs committed sources and deps built for macOS 15).
 - Dev DMG for this Mac: `NFSPC_DEV_DMG=1 NFSPC_BUILD_DIR=build-dmg tools/make_dmg.sh`.
 - The DMG holds no game code: `tests/dmg_no_game_code.sh <dmg> [game folder ...]` (`make_dmg.sh` runs it).
