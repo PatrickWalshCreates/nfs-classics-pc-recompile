@@ -1,13 +1,23 @@
 # Need for Speed Classics PC
 
-Five classic *Need for Speed* PC games (1996-2000), running natively on Apple Silicon Macs, with Windows on the way. Bring
-your own disc: nothing of the games is included.
+Five classic *Need for Speed* PC games (1996-2000), rebuilt to run natively on **Apple Silicon Macs** and **modern Windows
+PCs** (64-bit Windows 10 and 11).
+
+The original games were made for Windows 95 and 98, and today's computers struggle with them or won't run them at all. Here
+each game is translated from your own disc into a new program for your computer: no emulator, no virtual machine, no old
+Windows. Bring your own disc; nothing of the games is included.
+
+| Your computer | State |
+|---|---|
+| **Apple Silicon Mac** (M1 or newer), macOS 15 or newer | All five games are playable |
+| **Modern Windows PC**, 64-bit Windows 10 or 11 | In development: all five games start and race in our tests; no download yet |
+| Intel Macs, 32-bit Windows, Windows 95 to 8.1 | Not supported |
 
 ![Need for Speed III, chase view](docs/screenshots/nfs3-race-2.webp)
 
 > **This is a fork of [sanyokkua/nfs-classics-pc-recompile](https://github.com/sanyokkua/nfs-classics-pc-recompile).** The
 > recompiler, the runtime and all five Mac ports are that project's work. This fork's goal is to polish the games one by
-> one, bring them to Windows, and make installing them easy.
+> one, bring them to modern Windows, and make installing them easy.
 
 ## What this fork adds
 
@@ -15,22 +25,24 @@ Work in progress towards version 0.2.0, on the
 [`windows-and-fixes`](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/tree/windows-and-fixes) branch
 ([changelog](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/CHANGELOG.md)). **There is no release of this fork yet.**
 
-| | State (2026-12-25) |
+| | State (2026-12-26) |
 |---|---|
 | **NFS III mouse:** one pointer, exactly where your mouse is, that stays put when a click opens a new screen | Done |
 | **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
 | **Disc images:** `.mdf` images can be read directly | Done |
 | **Lighter installs:** translating NFS III takes about 650 MB of memory; before, it ran out on an 8 GB machine | Done |
-| **Windows:** NFS III runs as a native 64-bit program ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | Early: tested under Wine only, not yet on a Windows PC; no installer |
-| **New installer and launcher** for Mac and Windows | Planned |
+| **Modern Windows (10 and 11):** all five games run as native 64-bit programs ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | Early: tested under Wine only, not yet on a real Windows PC; no download |
+| **One pointer** in the other four games' menus too | Done |
+| **Porsche Unleashed** with Verok's patch 1.06 | Done |
+| **New launcher for Mac:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done, in the next installer |
+| **The same launcher for modern Windows** | In progress |
 | **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
-| **High Stakes, then Porsche Unleashed:** the same treatment | Planned |
 
 ## What it is
 
-The game's own program, translated from x86 Windows code into C and compiled for your computer. It is not an emulator: there is
-no virtual PC, the game runs as a normal app, with the disc's own tracks, cars, voices, music and movies. A runtime
-stands in for Windows and the PC (DirectDraw, DirectSound, 3Dfx Glide, joystick), with a settings menu over the game. On
+The game's own program, translated from its 1990s Windows code into C and compiled for your computer, a Mac or a modern
+Windows PC. It is not an emulator: there is no virtual PC, the game runs as a normal app, with the disc's own tracks, cars, voices, music and movies. A runtime
+stands in for the old Windows and the old PC (DirectDraw, DirectSound, 3Dfx Glide, joystick), with a settings menu over the game. On
 top of that it adds what makes the games play well on a Mac: a sharper picture (1-4x the original resolution), 16:9 and
 16:10 races without black bars, effects (bloom, sharpening, FXAA and more), a controller from the first run, and an
 experimental 60 and 120 fps mode.
@@ -126,7 +138,7 @@ updated with a patch whose executable has no copy protection, should work.
 | NFS II SE | the CD with `NFS2SEA.EXE` | `NFS2SEA.EXE`, or another known build of `nfs2sea.exe` (no intro movie). A folder with only the software build `NFS2SEN.EXE` is not supported |
 | NFS III | the CD with `NFS3.EXE` | `NFS3.EXE`, or VEG's Modern Patch (`nfs3.exe`; the patch's own resolution menu has no effect: use the Resolution row) |
 | High Stakes | not supported (the CD's executable is copy-protected) | VEG's Modern Patch (`nfs4.exe`) |
-| Porsche Unleashed | not as the game itself (the CD's executable is copy-protected); as the source of the movies, music and Chronicle pictures, yes (below) | 3.5: `Porsche.exe` without copy protection |
+| Porsche Unleashed | not as the game itself (the CD's executable is copy-protected); as the source of the movies, music and Chronicle pictures, yes (below) | 3.5: `Porsche.exe` without copy protection, or (from this fork's 0.2.0 on) the CD's files with Verok's patch 1.06: `nfs5.exe`, with the CD's `SETUP/THRASH/VOODOO2Z.DLL` as `Drivers/voodoo2z.dll` |
 
 An installed Porsche Unleashed leaves its movies, music and Porsche Chronicle pictures on the CD: with only its folder the
 installer says which are missing and asks for the disc image as well. Without it the game plays with no movies, no music
@@ -313,7 +325,8 @@ flowchart TB
 | `runtime/` | the x86 runtime, Windows layer, Glide and host |
 | `games/` | each game's `game.json` (title, executable hashes) and its own code |
 | `overlay/` | the settings menu (Dear ImGui; Metal or Vulkan backend), its options table and font |
-| `installer/`, `mac/` | the installer app and the scripts it runs on the player's Mac (disc import and check, build, icon, app) |
+| `launcher/` | the app players open ([its README](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/launcher/README.md)) |
+| `installer/`, `mac/` | the scripts it runs on the player's Mac (disc import and check, build, icon, app) |
 | `tools/` | the installer kit and DMG, the publish check |
 | `tests/` | unit tests and `dmg_no_game_code.sh`: the DMG holds no game code or data |
 | `docs/` | how the port was made, the settings audit, where the vendored upstream came from (`upstream-patches/`) |
@@ -324,12 +337,13 @@ game files and no translated code.
 ### Build from source (macOS, Apple Silicon)
 
 ```sh
+tools/build_here.sh      # all of it, with Homebrew: fetches what is missing, then the two below
 tools/build_deps.sh      # SDL3 for macOS 15, MoltenVK, Capstone -> build/deps
-tools/make_dmg.sh        # the installer DMG, checked by tests/dmg_no_game_code.sh
+tools/make_dmg.sh        # the DMG with the launcher, checked by tests/dmg_no_game_code.sh
 tools/publish_check.sh   # before a push: no game files, nothing large, no secrets
 ```
 
-Windows: see [windows/README.md](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md) on the `windows-and-fixes` branch.
+Modern Windows: see [windows/README.md](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md) on the `windows-and-fixes` branch.
 
 **Diagnostics.** The installer: `NFSPC_IMPORT_ISO=<iso, cue, bin or game folder>`, `NFSPC_INSTALL_DIR=<folder>`,
 `NFSPC_REBUILD=<game id>`, `NFSPC_NO_UI=1`, `NFSPC_BUILD_JOBS=<n>`, `NFSPC_IMPORT_CD=<disc image>` (with a game folder: the
