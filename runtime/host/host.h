@@ -24,7 +24,7 @@ int host_headless(void);                         /* NFSPC_HEADLESS=1: no window,
  * before host_run. 0, or -1 when the folder cannot be made. */
 int host_init(const char *title);
 /* Windows, for a port that is not one of the Need for Speed games: the folder in %LOCALAPPDATA% that holds <title>
- * (default "Need for Speed Classics PC"). Call before host_init. No effect on the Mac. */
+ * (default "Need for Speed Classics PC"; "": <title> itself is in %LOCALAPPDATA%). Call before host_init. No effect on the Mac. */
 void host_set_app_folder(const char *name);
 /* A folder of the player's tree, no trailing slash: "root", "player", "save", "logs". NULL before host_init or for
  * another name. */

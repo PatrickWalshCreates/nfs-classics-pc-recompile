@@ -258,8 +258,10 @@ namespace
             return false;
         std::string app = local;
         std::replace(app.begin(), app.end(), '\\', '/');
-        app += "/" + g_app_folder;
-        mkdir(app.c_str(), 0755);
+        if (!g_app_folder.empty()) {
+            app += "/" + g_app_folder;
+            mkdir(app.c_str(), 0755);
+        }
         // a folder name without what Windows does not allow in one ("Need for Speed: High Stakes")
         std::string folder = title;
         folder.erase(std::remove_if(folder.begin(), folder.end(), [](char c) { return strchr("<>:\"/\\|?*", c) != nullptr; }), folder.end());
@@ -1446,7 +1448,7 @@ const char *host_dir(const char *which)
 
 void host_set_app_folder(const char *name)
 {
-    if (name && *name && g_root.empty())
+    if (name && g_root.empty())
         g_app_folder = name;
 }
 
