@@ -10,7 +10,7 @@ Windows. Bring your own disc; nothing of the games is included.
 | Your computer | State |
 |---|---|
 | **Apple Silicon Mac** (M1 or newer), macOS 15 or newer | All five games are playable |
-| **Modern Windows PC**, 64-bit Windows 10 or 11 | In development: all five games start and race in our tests; no download yet |
+| **Modern Windows PC**, 64-bit Windows 10 or 11 | In testing: all five games built and raced on a real PC (2026-12-26); no download yet |
 | Intel Macs, 32-bit Windows, Windows 95 to 8.1 | Not supported |
 
 ![Need for Speed III, chase view](docs/screenshots/nfs3-race-2.webp)
@@ -31,7 +31,7 @@ Work in progress towards version 0.2.0, on the
 | **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
 | **Disc images:** `.mdf` images can be read directly | Done |
 | **Lighter installs:** translating NFS III takes about 650 MB of memory; before, it ran out on an 8 GB machine | Done |
-| **Modern Windows (10 and 11):** all five games run as native 64-bit programs ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | Early: tested under Wine only, not yet on a real Windows PC; no download |
+| **Modern Windows (10 and 11):** all five games run as native 64-bit programs ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | In testing: all five games built and raced on a real PC (2026-12-26); no download yet |
 | **One pointer** in the other four games' menus too | Done |
 | **Porsche Unleashed** with Verok's patch 1.06 | Done |
 | **New launcher for Mac:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done, in the next installer |
