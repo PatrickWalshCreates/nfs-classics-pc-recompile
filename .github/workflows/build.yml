@@ -128,9 +128,9 @@ jobs:
           path: pictures
 
   release:
-    name: Release
+    name: Release, Windows
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [mac, windows, windows-test]
+    needs: [windows, windows-test]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -139,7 +139,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
-          pattern: "*-installer"
+          name: windows-installer
           path: in
       - name: Release
         env:
@@ -147,11 +147,31 @@ jobs:
         run: |
           v="$(cat VERSION)"
           [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, VERSION is $v"; exit 1; }
-          mkdir out
-          (cd in/mac-installer && sha256sum -c -- *.sha256)
-          (cd in/windows-installer && sha256sum -c -- *.sha256)
-          cp in/mac-installer/*.dmg out/Need-for-Speed-Classics-Mac.dmg
-          cp in/windows-installer/*-setup.exe out/Need-for-Speed-Classics-Windows-Setup.exe
-          (cd out && sha256sum -- * > SHA256SUMS.txt)
+          (cd in && sha256sum -c -- *.sha256)
+          f=Need-for-Speed-Classics-Windows-Setup.exe
+          mkdir out && cp in/*-setup.exe "out/$f" && (cd out && sha256sum "$f" > "$f.sha256")
           { cat docs/release-notes-top.md; echo; awk -v v="## $v " 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md; } > notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Need for Speed Classics $v" --notes-file notes.md out/*
+
+  # on its own: GitHub's Macs can take long to come free, and this job can be run again later
+  release-mac:
+    name: Release, Mac
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: mac-installer
+          path: in
+      - name: Add the Mac installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd in && sha256sum -c -- *.sha256)
+          f=Need-for-Speed-Classics-Mac.dmg
+          mkdir out && cp in/*.dmg "out/$f" && (cd out && sha256sum "$f" > "$f.sha256")
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber out/*
