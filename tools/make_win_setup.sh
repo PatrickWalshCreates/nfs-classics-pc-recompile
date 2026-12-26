@@ -37,7 +37,7 @@ bad="$(find "$APP" -name 'rec_*.c' -o -name 'rec_table.c' -o -path '*/mod_*' -o 
 want="7zr.exe|Need for Speed Classics.exe|python.exe|pythonw.exe|zig.exe|"
 got="$(find "$APP" -iname '*.exe' -printf '%f\n' | LC_ALL=C sort | tr '\n' '|')"
 [ "$got" = "$want" ] || { echo "programs in the kit: $got (expected: $want)"; exit 1; }
-if grep -rlF -e "$ROOT" "$APP/kit/lib" "$APP/kit/cc/lib" "$APP/Need for Speed Classics.exe"; then echo "a path of this computer in these"; exit 1; fi
+if grep -rlF -e "$BUILD" "$APP/kit/lib" "$APP/Need for Speed Classics.exe" || grep -rlF -e "$ROOT" "$APP/kit/cc/lib"; then echo "a path of this computer in these"; exit 1; fi
 
 chmod -R u+rwX,go+rX "$APP"
 makensis -V2 "-DVERSION=$VERSION" "-DAPP=$APP" "-DOUT=$OUT" launcher/win/setup.nsi

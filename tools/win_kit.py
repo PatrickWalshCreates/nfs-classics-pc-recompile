@@ -54,7 +54,7 @@ def copy(src, dst):
 def runtime(zig, deps, work):
     """libpc_runtime.a with the kit's compiler, no paths of this computer in it"""
     build = os.path.join(work, "runtime")
-    flags = "-Wno-date-time -fno-sanitize=undefined -g0 -ffile-prefix-map=%s=. -ffile-prefix-map=%s=build" % (ROOT, build)
+    flags = "-Wno-date-time -fno-sanitize=undefined -s -ffile-prefix-map=%s=. -ffile-prefix-map=%s=build" % (ROOT, build)
     sdl = glob.glob(os.path.join(deps, "SDL3", "x86_64-w64-mingw32", "lib", "cmake", "SDL3"))[0]
     run(["cmake", "-S", ROOT, "-B", build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DNFSPC_GEN=", "-DNFSPC_ZIG=" + zig,
          "-DCMAKE_TOOLCHAIN_FILE=" + os.path.join(ROOT, "windows", "zig.cmake"), "-DCMAKE_C_FLAGS=" + flags, "-DCMAKE_CXX_FLAGS=" + flags,
