@@ -1,6 +1,6 @@
 # AGENTS.md: Need for Speed Classics PC for Mac
 
-Five Windows PC Need for Speed games (1996-2000) as native Apple Silicon macOS apps, by static recompilation: the port's own
+Five Windows PC Need for Speed games (1996-2000) as native apps for Apple Silicon Macs and modern Windows (10 and 11, 64-bit), by static recompilation: the port's own
 x86 lifter turns the game's executable into C, a Win32 + 3Dfx Glide runtime replaces Windows and the PC (Metal/Vulkan via
 MoltenVK, SDL3). The player supplies their own disc image or installed folder; the DMG holds no game code. Read
 [README.md](README.md) first, then the porting log of the game you touch (`docs/PORTING-nfsN.md`).
@@ -35,6 +35,7 @@ MoltenVK, SDL3). The player supplies their own disc image or installed folder; t
 - Test through a dev DMG and the launcher. There is no ctest: the tests are plain scripts in `tests/`.
 - Everything on one Mac with Homebrew: `tools/build_here.sh`.
 - Release DMG: `tools/make_dmg.sh` (needs committed sources and deps built for macOS 15).
+- Windows setup program (on Linux): `tools/make_win_setup.sh`; its build script is `installer/win/install.py`.
 - Dev DMG for this Mac: `NFSPC_DEV_DMG=1 NFSPC_BUILD_DIR=build-dmg tools/make_dmg.sh`.
 - The DMG holds no game code: `tests/dmg_no_game_code.sh <dmg> [game folder ...]` (`make_dmg.sh` runs it).
 - Unit tests: `python3 tests/import_disc_test.py`,

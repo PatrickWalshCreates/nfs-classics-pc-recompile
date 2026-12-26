@@ -111,6 +111,8 @@ button[disabled] { opacity: .5; }
 @media (max-width: 1060px) { #work .right { padding-left: 40px; padding-right: 40px; } #front { left: 32px; right: 32px; } }
 @media (max-height: 700px) { #work .right { padding-top: 88px; padding-bottom: 28px; } .pct .n { font-size: 68px; } .rows li { padding: 9px 0; } .steps li { min-height: 66px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.picks { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+body.win #bar { padding-left: 28px; }
 </style>
 </head>
 <body>
@@ -144,7 +146,11 @@ const byId = (id) => GAMES.find((g) => g.id === id);
 const $ = (id) => document.getElementById(id);
 const st = { games: {}, sel: null, view: "library", tools: true, version: "", job: null, pair: {} };
 
-function send(m) { window.webkit?.messageHandlers?.native?.postMessage(m); window.nfsSent?.(m); }
+/* the window around the page: a Mac app's, or Windows' (launcher/mac, launcher/win) */
+const WIN = !!window.chrome?.webview || location.hash === "#win";
+const PC = WIN ? "PC" : "Mac";
+document.body.classList.toggle("win", WIN);
+function send(m) { window.webkit?.messageHandlers?.native?.postMessage(m); window.chrome?.webview?.postMessage(m); window.nfsSent?.(m); }
 /* el("button.go", {onclick}, "text", child...): no HTML from strings, so a file's name is only ever text */
 function el(spec, props, ...kids) {
   if (props instanceof Node || typeof props === "string") { kids.unshift(props); props = null; }
@@ -215,7 +221,9 @@ function work(o) {       /* {game, cap, head, lead, body: [...], foot, btns: [..
   if (o.focus !== false) (document.querySelector("#work .go") || document.querySelector("#work .btns button"))?.focus({ focusVisible: false });
 }
 const back = (text = "Back") => el("button", { onclick: () => show("library") }, text);
-const pick = (text, cls = "button") => el(cls, { onclick: () => send({ cmd: "pick" }) }, text);
+const pick = (text, cls = "button", folder = false) => el(cls, { onclick: () => send(folder ? { cmd: "pick", folder } : { cmd: "pick" }) }, text);
+/* one dialog takes both on a Mac; Windows has one for files and one for folders */
+const picks = (text) => WIN ? [pick("Choose a disc image", "button.go"), pick("Choose a folder or CD drive", "button", true)] : [pick(text, "button.go")];
 
 function add(id) {
   if (!st.tools) return tools();
@@ -224,7 +232,7 @@ function add(id) {
   st.want = id || null;
   work({ game: id, head: g ? "Add your disc" : "Add a game",
     lead: "You need your own copy. It's read once and never changed, and nothing is uploaded.",
-    body: [el("div.drop", "Drop a disc image or game folder anywhere on this window", el("small", "An .iso, .mdf, or .cue with its .bin. A CD in a drive works too: choose the disc."), pick("Choose a file or folder", "button.go"))],
+    body: [el("div.drop", "Drop a disc image or game folder anywhere on this window", el("small", "An .iso, .mdf, or .cue with its .bin. A CD in a drive works too: choose the disc."), el("div.picks", ...picks("Choose a file or folder")))],
     btns: [back()] });
 }
 /* High Stakes and Porsche: a disc and a patch, in any order */
@@ -242,7 +250,7 @@ function needs(id, said) {
     foot: "Already have a patched game folder? Drop that instead.", btns: [back()] });
   if (both) start({ game: id, disc: p.disc, patch: p.patch });
 }
-const base = (p) => p.replace(/\/+$/, "").split("/").pop();
+const base = (p) => p.replace(/[\/\\]+$/, "").split(/[\/\\]/).pop();
 
 function identified(r) {
   if (st.job) return;
@@ -262,11 +270,11 @@ function identified(r) {
   if (r.kind === "patch") { (st.pair[r.game] ||= {}).patch = r.path; return needs(r.game); }
   work({ game: null, cap: r.name, head: "That one won't work", lead: r.message,
     body: [el("p.lead", "What does: an .iso, .mdf or .cue of one of these five PC games, an installed game folder, or one of the two patches.")],
-    btns: [back(), pick("Choose another", "button.go")] });
+    btns: [back(), ...picks("Choose another")] });
 }
 
 /* ---- building */
-const PHASES = ["Check your copy", "Copy tracks, cars and music", "Build the game for this Mac", "Add it to your apps"];
+const PHASES = ["Check your copy", "Copy tracks, cars and music", "Build the game for this " + PC, WIN ? "Add it to your Start menu" : "Add it to your apps"];
 function start(job) {
   st.job = { ...job, t0: Date.now(), pct: 0, max: 0, phase: 0 };
   const g = byId(job.game), again = job.rebuild;
@@ -275,7 +283,7 @@ function start(job) {
     lead: again ? "This uses the files you already added. Your saves and settings stay."
       : "This happens once. After that it opens like any other app, and you can put the disc away.",
     body: [el("div.pct", el("div.n.big", { id: "pn" }, "0%"), el("div.l", { id: "pl" }, "")), el("div.track", el("div", { id: "pt" })), el("ul.rows", { role: "list" }, ...rows)],
-    foot: "You can keep using your Mac.", btns: [el("button", { onclick: () => { st.job && (st.job.stopped = 1); send({ cmd: "stop" }); } }, "Stop")] });
+    foot: "You can keep using your " + PC + ".", btns: [el("button", { onclick: () => { st.job && (st.job.stopped = 1); send({ cmd: "stop" }); } }, "Stop")] });
   phase(0, "Working");
   send({ cmd: "install", ...job });
 }
@@ -319,7 +327,7 @@ function done(e) {
   if (j.stopped) return show("library");
   if (e.ok) {
     delete st.pair[j.game];
-    return work({ game: j.game, head: "Ready to race", lead: "It's in your Applications folder too. In the game, F1 opens the picture, sound and controller settings.",
+    return work({ game: j.game, head: "Ready to race", lead: (WIN ? "It's in your Start menu too." : "It's in your Applications folder too.") + " In the game, F1 opens the picture, sound and controller settings.",
       btns: [back("Not now"), el("button.go", { onclick: () => { show("library"); play(j.game); } }, "Race")] });
   }
   if (j.patch) st.pair[j.game] = {};
@@ -348,14 +356,14 @@ function options(id) {
   sheet(g.name, "Picture, sound and controller settings are inside the game: press F1 while it's running.", [
     ["Rebuild", "Makes the game again from the files it already has, with this version's fixes. Saves stay.", () => start({ game: id, rebuild: true })],
     ["Add another copy", "Replaces the game's files with ones from another disc or folder. Saves stay.", () => add(id)],
-    ["Show saves", "Opens the folder with your saves in Finder.", () => send({ cmd: "reveal", what: "saves", game: id })],
-    ["Show the app", "Finds it in Finder, to put it in the Dock or remove it.", () => send({ cmd: "reveal", what: "app", game: id })]]);
+    ["Show saves", WIN ? "Opens the folder with your saves." : "Opens the folder with your saves in Finder.", () => send({ cmd: "reveal", what: "saves", game: id })],
+    [WIN ? "Show the program" : "Show the app", WIN ? "Opens its folder, to pin it or make a shortcut." : "Finds it in Finder, to put it in the Dock or remove it.", () => send({ cmd: "reveal", what: "app", game: id })]]);
 }
 function about() {
-  sheet("Need for Speed Classics", "Version " + (st.version || "unknown") + ". It holds no game code or data: every game is built on this Mac from your own copy.", [
+  sheet("Need for Speed Classics", "Version " + (st.version || "unknown") + ". It holds no game code or data: every game is built on this " + PC + " from your own copy.", [
     ["Source code", "Free software under the GNU GPL 3 or later.", () => send({ cmd: "open", url: "https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile" })],
     ["The original project", "The recompilation this is built on, by sanyokkua.", () => send({ cmd: "open", url: "https://github.com/sanyokkua/nfs-classics-pc-recompile" })],
-    ["Licences", "SDL, MoltenVK, Capstone, Dear ImGui, Archivo and others.", () => send({ cmd: "reveal", what: "licenses" })],
+    ["Licences", (WIN ? "SDL, Zig and Clang, Python, Capstone" : "SDL, MoltenVK, Capstone") + ", Dear ImGui, Archivo and others.", () => send({ cmd: "reveal", what: "licenses" })],
     ["Build log", "What happened in the last build.", () => send({ cmd: "reveal", what: "log" })]],
     "Need for Speed belongs to Electronic Arts, which has nothing to do with this project.");
 }
@@ -423,6 +431,7 @@ $("sheet").onclick = (e) => { if (e.target === $("sheet")) closeSheet(); };
 $("bar").addEventListener("mousedown", (e) => { if (!e.target.closest("button")) send({ cmd: "drag" }); });
 $("bar").addEventListener("dblclick", (e) => { if (!e.target.closest("button")) send({ cmd: "zoom" }); });
 addEventListener("contextmenu", (e) => e.preventDefault());
+window.chrome?.webview?.addEventListener("message", (e) => nfs.event(e.data));
 send({ cmd: "ready" });
 </script>
 </body>

@@ -44,6 +44,11 @@ def find_file(folder, rel):
     return p
 
 
+def folder_name(title):
+    """The game's folder: its title; on Windows without what a file's name can't have there (host.cpp's MakeDirs too)"""
+    return "".join(c for c in title if c not in '<>:"/\\|?*') if os.name == "nt" else title
+
+
 def sha1_of(path):
     h = hashlib.sha1()
     with open(path, "rb") as f:
@@ -68,12 +73,12 @@ def supported(manifest):
 
 def main(argv):
     if len(argv) >= 3 and argv[1] == "--supported":
-        print("; ".join(supported(json.load(open(p))) for p in argv[2:]))
+        print("; ".join(supported(json.load(open(p, encoding="utf-8"))) for p in argv[2:]))
         return 0
     if len(argv) != 3:
         print(__doc__, file=sys.stderr)
         return 2
-    b = resolve(json.load(open(argv[1])), argv[2])
+    b = resolve(json.load(open(argv[1], encoding="utf-8")), argv[2])
     if b is None:
         return 1
     print(json.dumps(b))

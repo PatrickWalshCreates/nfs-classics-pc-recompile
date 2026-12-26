@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Every push: the Mac installer (a DMG, downloadable from the run's page) and the Windows engine.
+# Every push: the Mac installer (a DMG) and the Windows one (a setup program), downloadable from the run's page.
 # No game files or translated game code are used, built or uploaded here.
 name: Build
 on:
@@ -49,22 +49,68 @@ jobs:
           if-no-files-found: error
 
   windows:
-    name: Windows engine
+    name: Windows installer
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools ninja-build cmake nsis
+      - name: Installer
+        run: tools/make_win_setup.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-installer
+          path: |
+            build/win/*-setup.exe
+            build/win/*.sha256
+          if-no-files-found: error
+
+  windows-test:
+    name: Windows installer on Windows
+    needs: windows
+    runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq g++-mingw-w64-x86-64-posix glslang-tools ninja-build cmake
-      - name: Libraries
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-installer
+          path: setup
+      - name: Install
+        shell: pwsh
         run: |
-          mkdir -p "$RUNNER_TEMP/deps" && cd "$RUNNER_TEMP/deps"
-          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VER/SDL3-devel-$SDL_VER-mingw.tar.gz" | tar xz
-          git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers
-      - name: Engine
+          $s = Get-ChildItem setup -Recurse -Filter *-setup.exe | Select-Object -First 1
+          Start-Process -Wait $s.FullName /S
+          $app = "$env:LOCALAPPDATA\Programs\Need for Speed Classics"
+          if (!(Test-Path "$app\kit\python\python.exe")) { throw "not installed" }
+          "APP=$app" >> $env:GITHUB_ENV
+      - name: The kit's compiler, headers and libraries
+        shell: pwsh
         run: |
-          D="$RUNNER_TEMP/deps"
-          cmake -S . -B build/win -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_TOOLCHAIN_FILE="$PWD/windows/mingw-w64.cmake" \
-            -DSDL3_DIR="$D/SDL3-$SDL_VER/x86_64-w64-mingw32/lib/cmake/SDL3" -DVULKAN_HEADERS="$D/Vulkan-Headers/include"
-          cmake --build build/win --target pc_runtime
+          & "$env:APP\kit\python\python.exe" -X utf8 "$env:APP\kit\win\run.py" "$env:APP\kit\win\install.py" --check
+          if ($LASTEXITCODE) { throw "failed" }
+      - name: Reading discs and folders, with the kit's Python
+        shell: pwsh
+        run: |
+          python -m pip install -q --target tests pycdlib
+          & "$env:APP\kit\python\python.exe" -X utf8 "$env:APP\kit\win\run.py" tests\import_disc_test.py
+          if ($LASTEXITCODE) { throw "failed" }
+          & "$env:APP\kit\python\python.exe" -X utf8 "$env:APP\kit\win\run.py" "$env:APP\kit\recomp\x86lift.py" --help
+      - name: The launcher
+        shell: pwsh
+        run: |
+          python -m pip install -q playwright pillow
+          python tests\win_launcher_test.py "$env:APP" pictures
+          if ($LASTEXITCODE) { throw "failed" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-launcher-pictures
+          path: pictures

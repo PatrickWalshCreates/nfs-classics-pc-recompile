@@ -44,7 +44,7 @@ LEFTOVERS = JUNK | {"vssver.scc"}               # files that do not count as dat
 def manifests():
     out = []
     for p in sorted(glob.glob(os.path.join(GAMES, "*", "game.json"))):
-        with open(p) as f:
+        with open(p, encoding="utf-8") as f:
             m = json.load(f)
         m["id"] = os.path.basename(os.path.dirname(p))
         out.append(m)
@@ -324,7 +324,7 @@ def main(argv):
                   file=sys.stderr)
             return 6
         cd = (entries, iso)
-    dest = os.path.join(root, game["title"], "game")
+    dest = os.path.join(root, game_variant.folder_name(game["title"]), "game")
     tmp = dest + ".new"
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp)

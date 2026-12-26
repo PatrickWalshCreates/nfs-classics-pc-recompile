@@ -13,7 +13,7 @@ identify prints {"kind": ..., "game": <id or null>, "title": ..., "name": <the f
 prepare makes the game folder such a disc and its patch add up to: the disc's data with the patch's files over it. The
 disc's copy-protected program is left out, not changed.
 Progress lines "N text" (N 0..100) go to the progress file. Standard library only (Apple's /usr/bin/python3); a .7z is read
-with the system's bsdtar.
+with the system's bsdtar, or on Windows with the kit's 7-Zip.
 """
 import hashlib
 import json
@@ -39,6 +39,37 @@ PATCHES = {
 }
 
 
+# what reads a .7z: the system's bsdtar on a Mac; on Windows, whose tar often can't, the 7-Zip beside the kit's scripts
+SEVEN = os.environ.get("NFSPC_7ZR") or (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "win", "7zr.exe")
+                                        if os.name == "nt" else None)
+QUIET = {"creationflags": 0x08000000} if os.name == "nt" else {}       # no console window
+
+
+def names_in(path):
+    """the files of a .7z, with slashes; None when it can't be read"""
+    if SEVEN:
+        r = subprocess.run([SEVEN, "l", "-slt", "-ba", "-sccUTF-8", path], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, **QUIET)
+        items = [dict(ln.split(" = ", 1) for ln in b.splitlines() if " = " in ln)
+                 for b in r.stdout.decode("utf-8", "replace").replace("\r", "").split("\n\n")]
+        names = [i["Path"].replace("\\", "/") for i in items if "Path" in i and not i.get("Attributes", "").startswith("D")]
+    else:
+        r = subprocess.run([bsdtar(), "-tf", path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        names = [n for n in r.stdout.decode("utf-8", "replace").splitlines() if n and not n.endswith("/")]
+    return None if r.returncode else names
+
+
+def file_in(path, name):
+    if SEVEN:
+        args = [SEVEN, "e", "-so", "-spd", path, name.replace("/", os.sep)]
+    else:
+        args = [bsdtar(), "-xOf", path, name]
+    r = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **QUIET)
+    if r.returncode:
+        raise OSError("cannot read %s from the archive" % name)
+    return r.stdout
+
+
 def bsdtar():
     return shutil.which("bsdtar") or "/usr/bin/tar"
 
@@ -54,18 +85,14 @@ class Archive:
             with open(path, "rb") as f:
                 if f.read(6) != b"7z\xbc\xaf\x27\x1c":
                     raise ValueError("not an archive")
-            r = subprocess.run([bsdtar(), "-tf", path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if r.returncode:
+            self.names = names_in(path)
+            if self.names is None:
                 raise ValueError("unreadable archive")
-            self.names = [n for n in r.stdout.decode("utf-8", "replace").splitlines() if n and not n.endswith("/")]
 
     def read(self, name, password=None):
         if self.zip:
             return self.zip.read(name, pwd=password)
-        r = subprocess.run([bsdtar(), "-xOf", self.path, name], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if r.returncode:
-            raise OSError("cannot read %s from the archive" % name)
-        return r.stdout
+        return file_in(self.path, name)
 
 
 def patch_root(archive, exe):
@@ -95,7 +122,7 @@ def which_patch(archive, known):
 
 def identify(path):
     known = disc.manifests()
-    out = {"kind": "unknown", "game": None, "title": None, "name": os.path.basename(path.rstrip("/")), "missing": []}
+    out = {"kind": "unknown", "game": None, "title": None, "name": os.path.basename(path.rstrip("/\\")) or path, "missing": []}
     folder = None
     if os.path.isdir(path):
         folder = disc.game_folder(path, known)

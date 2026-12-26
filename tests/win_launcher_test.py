@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The installed Windows launcher, on Windows: opens it, drives its real page (WebView2's debugging port, Playwright),
+and checks that its window answers: the state, a refused folder through the kit's Python, the build log.
+    python tests/win_launcher_test.py <folder of the installed launcher> <folder for pictures>
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+from playwright.sync_api import sync_playwright
+from PIL import ImageGrab
+
+here, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+root = tempfile.mkdtemp()
+empty = os.path.join(root, "a folder, not a game")
+os.makedirs(empty)
+env = dict(os.environ, NFSPC_ROOT=os.path.join(root, "data"), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333")
+app = subprocess.Popen([os.path.join(here, "Need for Speed Classics.exe")], env=env)
+try:
+    with sync_playwright() as p:
+        for _ in range(60):
+            time.sleep(1)
+            assert app.poll() is None, "the launcher closed"
+            try:
+                browser = p.chromium.connect_over_cdp("http://127.0.0.1:9333")
+                break
+            except Exception as e:
+                last = e
+        else:
+            ImageGrab.grab().save(os.path.join(out, "failed.png"))
+            raise SystemExit("no page: %s" % last)
+        page = browser.contexts[0].pages[0]
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.wait_for_function("document.getElementById('title').textContent.length > 0")
+        assert page.evaluate("WIN && PC === 'PC'")
+        assert page.evaluate("st.version") == open(os.path.join(here, "kit", "VERSION")).read().strip()
+        assert page.evaluate("Object.keys(st.games).length") == 5
+        time.sleep(2)
+        ImageGrab.grab().save(os.path.join(out, "library.png"))
+        page.click("#addbtn")
+        time.sleep(1)
+        ImageGrab.grab().save(os.path.join(out, "add.png"))
+        page.evaluate("f => start({ game: 'nfs3', src: f })", empty)
+        page.wait_for_selector("text=It didn't build", timeout=60000)
+        assert "not one of the games" in page.inner_text("#work .lead"), page.inner_text("#work")
+        ImageGrab.grab().save(os.path.join(out, "refused.png"))
+        assert not errors, errors
+    log = open(os.path.join(root, "data", "Installer", "logs", "install.log"), encoding="utf-8").read()
+    print(log)
+    print("the installed launcher: ok")
+finally:
+    app.kill()

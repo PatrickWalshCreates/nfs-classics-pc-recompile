@@ -3,6 +3,22 @@
 The same games and the same runtime as on the Mac, for 64-bit Windows 10 (1903) or newer with a Vulkan graphics driver.
 `runtime/compat/` maps the few POSIX and Apple calls to Win32; everything else is shared.
 
+## The setup program
+
+`tools/make_win_setup.sh` (64-bit Linux) makes it: the launcher (`launcher/win`), and the kit it builds games with
+(`tools/win_kit.py`): Python, the lifter, the runtime as a library, and Clang with the C library's headers and libraries
+(from Zig). On the player's PC only their game's own code is compiled. Every download is pinned by its SHA-256
+(`tools/win_deps.py`). Installed for one user, in `%LOCALAPPDATA%\Programs\Need for Speed Classics`; the games go to
+`%LOCALAPPDATA%\Need for Speed Classics PC\<game>\`, with `Installer\logs\install.log` beside them.
+
+`installer/win/install.py` is the build; on Linux it runs with `NFSPC_ZIG=<zig> NFSPC_ROOT=<folder>` for tests.
+
+Measured on two cores (2026-12-25), from a game folder: NFS SE 80 s, NFS II SE 61 s, NFS III 184 s, High Stakes 139 s,
+Porsche Unleashed 137 s. All five start under Wine; NFS SE was also raced, and built with the kit's Windows compiler.
+Not verified: a real Windows PC with a game, a file dropped on the window, a controller.
+
+## By hand
+
 Cross-compile on Linux (or WSL) with MinGW-w64, `glslangValidator`, CMake, Ninja and Python with `capstone`:
 
 ```sh
