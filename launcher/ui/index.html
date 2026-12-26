@@ -172,6 +172,7 @@ function when(t) {
 function status(g) {
   const s = st.games[g.id] || {};
   if (s.running) return ["Racing now", 1];
+  if (s.old) return ["Update ready", 1];
   if (s.installed) return ["Ready to race", 0];
   const p = st.pair[g.id];
   if (p && (p.disc || p.patch)) return ["Needs one more file", 1];
@@ -183,12 +184,13 @@ function library() {
   for (const x of GAMES) $("h-" + x.id).classList.toggle("on", x === g);
   hero.classList.toggle("off", !s.installed);
   $("title").textContent = g.name;
-  $("sub").textContent = g.full + ". " + (s.installed ? when(s.played) : g.patch
+  const old = behind(), upd = old.length && el("button", { id: "update", onclick: () => update(old) }, old.length > 1 ? "Update " + old.length + " games" : "Update " + byId(old[0]).name);
+  $("sub").textContent = g.full + ". " + (s.installed ? s.old ? "An update is ready. It takes a minute or two, and your saves stay." : when(s.played) : g.patch
     ? "Bring your own disc, and a free fan patch this game needs." : "Bring your own disc to play it.");
   $("acts").replaceChildren(...(s.installed
-    ? [el("button", { onclick: () => options(g.id) }, "Options"),
+    ? [el("button", { onclick: () => options(g.id) }, "Options"), upd || null,
        el("button.go", { id: "race", onclick: () => play(g.id) }, s.running ? "Back to it" : "Race")]
-    : [el("button.go", { id: "race", onclick: () => add(g.id) }, "Add your disc")]));
+    : [upd || null, el("button.go", { id: "race", onclick: () => add(g.id) }, "Add your disc")]).filter(Boolean));
   const strip = $("strip"), had = document.activeElement?.dataset?.id;
   strip.replaceChildren(...GAMES.map((x) => {
     const on = st.games[x.id]?.installed, [text, y] = status(x);
@@ -200,13 +202,16 @@ function library() {
   }));
   if (had) strip.querySelector(`[data-id=${g.id}]`).focus();
 }
+/* games built by an earlier version, the chosen one first; one that is open waits */
+const behind = () => GAMES.map((g) => g.id).filter((id) => st.games[id]?.old && !st.games[id].running).sort((a, b) => (b === st.sel) - (a === st.sel));
+function update(ids) { st.queue = { ids, n: 0 }; start({ game: ids[0], rebuild: true }); }
 function select(id) { if (st.sel !== id) { st.sel = id; send({ cmd: "selected", game: id }); } library(); }
 function play(id) { send({ cmd: "play", game: id }); }
 function show(view) {
   st.view = view;
   $("work").hidden = view !== "work";
   $("addbtn").hidden = view === "work";
-  if (view === "library") { st.job = null; library(); }
+  if (view === "library") { st.job = st.queue = null; library(); }
 }
 
 /* ---- the picture-and-words screens */
@@ -279,7 +284,7 @@ function start(job) {
   st.job = { ...job, t0: Date.now(), pct: 0, max: 0, phase: 0 };
   const g = byId(job.game), again = job.rebuild;
   const rows = PHASES.map((t, i) => el("li.later", { id: "ph" + i }, el("span", t), el("span", "")));
-  work({ game: job.game, cap: again ? g.full : "From " + base(job.disc || job.src), head: "Building your game", focus: false,
+  work({ game: job.game, cap: again ? g.full : "From " + base(job.disc || job.src), head: !st.queue ? "Building your game" : st.queue.ids.length > 1 ? "Updating game " + (st.queue.n + 1) + " of " + st.queue.ids.length : "Updating your game", focus: false,
     lead: again ? "This uses the files you already added. Your saves and settings stay."
       : "This happens once. After that it opens like any other app, and you can put the disc away.",
     body: [el("div.pct", el("div.n.big", { id: "pn" }, "0%"), el("div.l", { id: "pl" }, "")), el("div.track", el("div", { id: "pt" })), el("ul.rows", { role: "list" }, ...rows)],
@@ -327,9 +332,15 @@ function done(e) {
   if (j.stopped) return show("library");
   if (e.ok) {
     delete st.pair[j.game];
+    const q = st.queue;
+    if (q && ++q.n < q.ids.length) return start({ game: q.ids[q.n], rebuild: true });
+    st.queue = null;
+    if (q?.ids.length > 1) return work({ game: j.game, title: "All done", cap: q.ids.length + " games updated", head: "Everything is up to date",
+      lead: "Your saves and settings are as you left them.", btns: [el("button.go", { onclick: () => show("library") }, "Choose a game")] });
     return work({ game: j.game, head: "Ready to race", lead: (WIN ? "It's in your Start menu too." : "It's in your Applications folder too.") + " In the game, F1 opens the picture, sound and controller settings.",
       btns: [back("Not now"), el("button.go", { onclick: () => { show("library"); play(j.game); } }, "Race")] });
   }
+  st.queue = null;
   if (j.patch) st.pair[j.game] = {};
   work({ game: j.game, head: "It didn't build", lead: e.error || "Something went wrong while building " + g.name + ".",
     body: [el("p.lead", st.games[j.game]?.installed ? "The version you had is still there and still works." : "Nothing was installed. Your disc is fine.")],

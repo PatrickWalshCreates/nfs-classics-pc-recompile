@@ -75,6 +75,13 @@ enum { kBarHeight = 56 };                                                    /* 
     }
     return nil;
 }
+- (BOOL)old:(NSString *)game {                  /* built from other sources than this app's kit holds */
+    NSString *app = [self appOf:game];
+    NSString *kit = [NSString stringWithContentsOfFile:[self resource:[NSString stringWithFormat:@"kit/games/%@/build.txt", game]] encoding:NSUTF8StringEncoding error:NULL];
+    if (!app || !kit) return NO;
+    NSString *has = [NSString stringWithContentsOfFile:[app stringByAppendingPathComponent:@"Contents/Resources/build.txt"] encoding:NSUTF8StringEncoding error:NULL];
+    return ![kit isEqualToString:has ?: @""];
+}
 - (NSArray *)ids { return [kIDs componentsSeparatedByString:@" "]; }
 - (NSString *)gameOfBundle:(NSString *)bundle {
     if (![bundle hasPrefix:kBundle]) return nil;
@@ -98,7 +105,7 @@ enum { kBarHeight = 56 };                                                    /* 
     }
     NSMutableDictionary *games = [NSMutableDictionary dictionary];
     for (NSString *g in [self ids])
-        games[g] = @{ @"installed" : @([self appOf:g] != nil), @"running" : @([running containsObject:g]), @"played" : played[g] ?: @0 };
+        games[g] = @{ @"installed" : @([self appOf:g] != nil), @"old" : @([self old:g]), @"running" : @([running containsObject:g]), @"played" : played[g] ?: @0 };
     NSString *version = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"";
     [self sendEvent:@{ @"type" : @"state", @"games" : games, @"tools" : @(self.haveTools), @"version" : version,
                        @"selected" : [def stringForKey:@"selected"] ?: @"" }];

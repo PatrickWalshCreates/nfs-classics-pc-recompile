@@ -13,6 +13,7 @@ cp "$PROGRAM" "$TMP/Contents/MacOS/$ID"
 cp "$KIT"/Frameworks/*.dylib "$TMP/Contents/Frameworks/"
 cp -R "$KIT/licenses" "$TMP/Contents/Resources/licenses"
 cp "$KIT/COPYING" "$KIT/NOTICE" "$KIT/THIRD_PARTY_NOTICES.md" "$KIT/SOURCE.txt" "$TMP/Contents/Resources/"
+[ ! -f "$KIT/games/$ID/build.txt" ] || cp "$KIT/games/$ID/build.txt" "$TMP/Contents/Resources/"   # the launcher offers an update when it differs
 ICON_KEY=""
 if [ "$ICON" != "-" ] && [ -f "$ICON" ]; then
   cp "$ICON" "$TMP/Contents/Resources/app.icns"

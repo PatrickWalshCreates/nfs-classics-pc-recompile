@@ -32,6 +32,12 @@ with sync_playwright() as p:
     pg.click('button:has-text("Replace it")'); ev({'type':'done','ok':True}); shot('done')
     pg.keyboard.press('Escape'); ev({'type':'over','on':True}); shot('drag'); ev({'type':'over','on':False})
     ev(S(tools=False)); pg.click('#addbtn'); shot('tools')
+    s=S()
+    for g in('nfs1','nfs2','nfs3'): s['games'][g]['old']=True
+    ev(s); pg.keyboard.press('Escape'); shot('updates ready'); pg.evaluate('sent.length=0'); pg.click('#update'); shot('updating 1 of 3')
+    for i in range(3): ev({'type':'done','ok':True})
+    assert [m['game'] for m in pg.evaluate('sent') if m['cmd']=='install']==['nfs3','nfs1','nfs2']; shot('all updated')
+    ev(S()); pg.click('text=Choose a game'); assert not pg.query_selector('#update'); pg.click('#addbtn')
     pg.keyboard.press('Escape'); pg.set_viewport_size({'width':980,'height':640}); ev(S()); shot('small library'); pg.keyboard.press('ArrowRight'); pg.keyboard.press('ArrowRight'); pg.click('#race'); shot('small needs')
     # overflow check
     b.close()

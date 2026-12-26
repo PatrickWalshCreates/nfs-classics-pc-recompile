@@ -150,12 +150,17 @@ static std::vector<W> running() {
     CloseHandle(s);
     return out;
 }
+/* built from other sources than this app's kit holds */
+static bool old(const W &game) {
+    std::string has = slurp(home(game) + L"\\build.txt"), now = slurp(kit((L"games\\" + game + L"\\build.txt").c_str()));
+    return exists(program(game)) && !now.empty() && has != now;
+}
 static void state() {
     std::vector<W> now = running();
     W games;
     for (const wchar_t *g : kIds) {
         W played = setting(L"played", g);
-        games += (games.empty() ? L"" : L",") + quoted(g) + L":{\"installed\":" + (exists(program(g)) ? L"true" : L"false") + L",\"running\":" +
+        games += (games.empty() ? L"" : L",") + quoted(g) + L":{\"installed\":" + (exists(program(g)) ? L"true" : L"false") + L",\"old\":" + (old(g) ? L"true" : L"false") + L",\"running\":" +
                  (std::find(now.begin(), now.end(), W(g)) != now.end() ? L"true" : L"false") + L",\"played\":" + (played.empty() ? L"0" : played) + L"}";
     }
     std::string v = slurp(kit(L"VERSION"));

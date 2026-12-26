@@ -131,6 +131,7 @@ def main(argv):
     for h in glob.glob(os.path.join(ROOT, "runtime", "**", "*.h"), recursive=True) + glob.glob(os.path.join(ROOT, "overlay", "*.h")):
         copy(h, os.path.join(kit, os.path.relpath(h, ROOT)))
     copy(os.path.join(ROOT, "runtime", "win32", "main.c"), os.path.join(kit, "runtime", "win32", "main.c"))
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "build_stamp.py"), kit], check=True)
     # licences and notices
     shutil.copytree(os.path.join(ROOT, "LICENSES"), os.path.join(kit, "licenses"))
     for n in ("COPYING", "NOTICE", "THIRD_PARTY_NOTICES.md", "VERSION"):

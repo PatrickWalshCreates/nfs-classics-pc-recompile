@@ -254,6 +254,9 @@ def install(src, cd, rebuild):
             if staged:
                 replace(staged, game)
             replace(program + ".new", program)
+            stamp = os.path.join(KIT, "games", game_id, "build.txt")
+            if os.path.exists(stamp):                                       # the launcher offers an update when it differs
+                shutil.copy2(stamp, os.path.join(home, "build.txt"))
         except PermissionError as e:
             print(e)
             raise Failed("The game is open. Close it, then try again.")

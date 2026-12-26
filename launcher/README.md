@@ -17,7 +17,8 @@ One window for the five games: play, add a copy, rebuild. It holds no game code 
 Page to window, `send({cmd, ...})`: `ready`, `selected {game}`, `pick {cdFor?, game?, folder?}`, `install {game, src | rebuild | disc + patch, cd?}`,
 `stop`, `play {game}`, `reveal {what: saves | app | log | licenses, game?}`, `open {url}`, `tools`, `drag`, `zoom`.
 
-Window to page, `nfs.event({type, ...})`: `state {games, selected, tools, version}`, `over {on}`, `checking {path}`,
+Window to page, `nfs.event({type, ...})`: `state {games: {id: {installed, old, running, played}}, selected, tools, version}` (`old`: the game was built from other sources than this
+kit's, by `../tools/build_stamp.py`), `over {on}`, `checking {path}`,
 `identified {kind, game, name, path, missing, message}`, `cd {game, src, path}`, `tools`, `progress {stage, pct, text}`,
 `done {ok, error}`, `failed {error, game}`.
 

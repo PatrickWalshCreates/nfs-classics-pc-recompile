@@ -50,6 +50,7 @@ mkdir -p "$KIT/mac" "$KIT/licenses"
 cp mac/import_disc.py mac/game_variant.py mac/launcher_copy.py mac/build_game.sh mac/assemble_app.sh "$KIT/mac/"
 cp installer/clt.sh installer/progress.js "$KIT/"
 echo "$VERSION" > "$KIT/VERSION"
+python3 -I tools/build_stamp.py "$KIT"
 # licences and notices
 cp -R LICENSES/. "$KIT/licenses/"
 [ -f "$DEPS/share/licenses/README-deps.txt" ] && cp "$DEPS/share/licenses/README-deps.txt" "$KIT/licenses/"
