@@ -40,6 +40,8 @@
 #include <deque>
 #include <filesystem>
 #include <mutex>
+#include <chrono>
+#include <condition_variable>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1470,6 +1472,66 @@ void host_set_mode(int w, int h, int bpp)
     g_mode_h = h > 0 ? h : 1;
 }
 
+/* ---- the screen's refreshes, counted by the window's loop (host_run) */
+static std::mutex g_tick_mu;
+static std::condition_variable g_tick_cv;
+static unsigned long long g_ticks;
+static uint64_t g_tick_at;                     // when the last one was counted
+static double g_tick_hz;                        // over the last half second; 0: not known, or no vsync
+
+static void CountRefresh(void)
+{
+    static uint64_t since;
+    static unsigned long long first;
+    const uint64_t now = host_ticks_ns();
+    {
+        std::lock_guard<std::mutex> l(g_tick_mu);
+        g_ticks++;
+        g_tick_at = now;
+        if (!s_vsync.load() || !since) {
+            g_tick_hz = 0;
+            since = now;
+            first = g_ticks;
+        } else if (now - since >= 500000000ull) {
+            g_tick_hz = (double)(g_ticks - first) * 1e9 / (double)(now - since);
+            since = now;
+            first = g_ticks;
+        }
+    }
+    g_tick_cv.notify_all();
+}
+
+double host_refresh_hz(void)
+{
+    std::lock_guard<std::mutex> l(g_tick_mu);
+    return g_tick_hz;
+}
+
+/* The window's loop learns of a refresh up to a few ms late, now and then. A game that starts its frame right then moves by
+ * uneven steps, so this follows the refreshes' average rhythm, and returns a little after it to have the late ones in. */
+void host_wait_refreshes(int n)
+{
+    static unsigned long long last;             // the game's thread only
+    static double beat;                         // the rhythm's time of refresh `last`, ns
+    unsigned long long passed;
+    double at, period;
+    {
+        std::unique_lock<std::mutex> l(g_tick_mu);
+        g_tick_cv.wait_for(l, std::chrono::milliseconds(100), [&] { return g_ticks >= last + (unsigned)n; });
+        passed = g_ticks - last;
+        last = g_ticks;
+        at = (double)g_tick_at;
+        period = g_tick_hz > 0 ? 1e9 / g_tick_hz : 0;
+    }
+    if (period <= 0)
+        return;
+    beat += (double)passed * period;
+    beat = fabs(at - beat) > period / 2 ? at : beat + (at - beat) * 0.05;
+    const double due = beat + std::min(period / 5, 3e6), now = (double)host_ticks_ns();
+    if (due > now && due - now < period)
+        host_sleep_ns((uint64_t)(due - now));
+}
+
 void host_present_rgba(const uint32_t *px, int w, int h, int pitch, float aspect)
 {
     if (!px || w <= 0 || h <= 0)
@@ -1726,6 +1788,7 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
     const uint64_t t0 = host_ticks_ns();
     uint64_t fps_t = t0, fps_n = 0, mouse_t = t0;
     double fps = 0;
+    int stale = 0;
     bool cursor_shown = true;
     int shot_done = 0;
     char shot_name[1024];
@@ -1835,13 +1898,15 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
                 fresh = true;
             }
         }
+        stale += !fresh;
         const uint64_t tn = host_ticks_ns();
         if (tn - fps_t >= 500000000ull) {       // the game's frames per second, twice a second
             const unsigned long long n = g_frames.load();
             fps = (double)(n - fps_n) * 1e9 / (double)(tn - fps_t);
             static const bool fps_log = getenv("NFSPC_FPS_LOG") != nullptr;
             if (fps_log)
-                fprintf(stderr, "[host] %.1f fps\n", fps);
+                fprintf(stderr, "[host] %.1f fps, screen %.2f Hz, %d refreshes without a new frame\n", fps, host_refresh_hz(), stale);
+            stale = 0;
             fps_n = n;
             fps_t = tn;
         }
@@ -1860,6 +1925,7 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
         if (g_fh_ > 0 && p.base_h > g_fh_)
             p.base_h = 0;               // a frame smaller than the mode (not the game's picture): its own height
         vkr_frame(fresh ? g_front.data() : nullptr, g_fw_, g_fh_, g_fw_, p);
+        CountRefresh();
         if (!s_vsync.load())
             SDL_Delay(1);               // no vsync: do not spin
     }

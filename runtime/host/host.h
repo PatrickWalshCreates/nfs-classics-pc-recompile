@@ -51,6 +51,10 @@ void host_present_rgba(const uint32_t *pixels, int width, int height, int pitch_
 void host_present8(const uint8_t *pixels, int pitch, const uint32_t palette_rgba[256]);
 void host_present16(const uint16_t *pixels, int pitch, int r5g6b5);
 uint64_t host_frames(void);
+/* The screen's refreshes a second as measured, 0 while not known, without vsync and headless. A game whose rate fits the
+ * screen's shows every frame equally long by presenting, then waiting for n refreshes since its last wait (at most 0.1 s). */
+double host_refresh_hz(void);
+void host_wait_refreshes(int n);
 /* a picture drawn on the GPU (runtime/host/host_vk.h, vkr_set_scene) was shown: counted like a presented frame */
 void host_count_frame(void);
 
