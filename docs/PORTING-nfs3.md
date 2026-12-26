@@ -580,3 +580,10 @@ the blocks drawn and the fog; changing it is outside the game's own choices and 
   the mirror; split screen's in-car views and other cars' dashboards were not checked (section 16).
 - Network play, force feedback, the software and Direct3D renderers (`SOFTTRIA.DLL`, `D3DA.DLL`), Hot Pursuit mode,
   split screen and other track/camera combinations beyond Hometown with the cockpit view were not each checked.
+
+## The Cheats page (2026-12-26)
+
+The page types the game's own codes (0x4524e0) from the menus' loop (0x44a6b0), so an unlock shows at once; a code chosen in a race
+waits for the menus (`runtime/win32/cheats.h`, `games/nfs3/cheats.c`). Codes from lists on the web that this program does not hold are left out.
+
+Checked 2026-12-26 (Windows build under Wine): El Nino and Empire City chosen in a single race. Not checked: races with the fun codes.

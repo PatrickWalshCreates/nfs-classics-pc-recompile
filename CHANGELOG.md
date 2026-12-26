@@ -3,6 +3,41 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
+## 0.2.1 — 2026-12-26
+
+The first public version of this fork (0.2.0 was its test builds). Installed 0.1.2? Open the new app: it finds your games.
+Press Update; your saves and settings stay.
+
+- **The launcher (new, in place of the installer app):** one window for all five games: race, add a copy by dropping it in, rebuild. High
+  Stakes and Porsche Unleashed build from the disc image and the patch as downloaded; nothing to unpack or put together.
+- **NFS SE, the freeze at the finish line:** on a point-to-point track the race stopped for good as the car reached the
+  checkpoint. The port loads the road further ahead than the 1996 game, past the end of the track's file. Fixed for both view
+  distances.
+- **NFS SE, the random freeze in a race:** two of the game's threads could take the same block of music at once; the music's place
+  was lost and the race waited for it for good. A bug of the 1996 game that today's computers hit far more often.
+- **Updates:** when an installed game was built by an earlier version, the launcher says so, and one button updates every game
+  that is behind. Your saves stay.
+- **Need for Speed III, mouse:** one pointer instead of two, exactly where the mouse is, also in the 16:9 pause menu. It
+  no longer jumps when a click opens a new screen. The keyboard and the pad still start on the default button.
+- **Need for Speed III, 16:9 and 16:10:** the 3 2 1 GO, the other big messages and the light bar under the mirror are in
+  the middle.
+- **The Need for Speed SE and II SE, mouse:** the same one pointer; it stays in place when a click opens a new screen.
+- **The Need for Speed SE, automatic gearbox:** press the gas and the car drives off, at the start and after a crash. In 1996 it
+  sat in neutral until you shifted up once; that is still there: F1, Race, "Automatic drives off": Original.
+- **Cheats page (F1, Cheats), every game:** unlock every car and track, or in High Stakes every tour of your career; money for
+  High Stakes and Porsche Unleashed careers; and NFS II SE's, NFS III's and High Stakes' own fun codes. Nothing changes until you
+  choose a row. In Porsche Unleashed, All Cars and All Tracks are switches and leave your save alone; in the other games an
+  unlock is the game's own and it saves it.
+- **High Stakes, mouse:** the same one pointer, also in the 16:9 pause menu.
+- **Porsche Unleashed, mouse:** at 16:10 and 16:9 the menus' pointer is where the mouse is; it was off towards the sides.
+- **Porsche Unleashed, another copy:** a folder with the CD's files and Verok's patch 1.06 (`nfs5.exe`) works.
+- **Disc images:** .mdf images (raw sectors with subchannel data) are read; until now they had to be converted first.
+- **Settings menu on Windows:** it names Windows' keys and File Explorer, not the Mac's.
+- Building a game needs far less memory.
+- **Modern Windows (64-bit Windows 10 and 11), new:** the same launcher, with a setup program. It builds each game on the
+  PC from the player's own disc, with everything it needs inside; no administrator rights. First games built and
+  raced on a real PC on 2026-12-26. The setup program puts an icon on the desktop, unless you untick it.
+
 ## 0.1.2 — 2026-12-10
 
 Porsche Unleashed fixes, play-tested by the owner on 2026-12-10. Installed 0.1.1? Open the new installer and choose

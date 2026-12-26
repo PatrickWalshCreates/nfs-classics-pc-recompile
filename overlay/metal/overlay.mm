@@ -432,7 +432,7 @@ namespace
             float cy = (a.y + b.y) * 0.5f;
             Text(dl, ImVec2(a.x + 16 * s, cy - fs * 0.5f), fs, kText, p.o->label);
             if (p.o->action) {
-                const char *v = p.o->action_label ? p.o->action_label : "Open";
+                const char *v = p.o->action_text ? p.o->action_text() : p.o->action_label ? p.o->action_label : "Open";
                 ImVec2 ts = TextSize(fs, v);
                 ImVec2 va((vx0 + vx1 - ts.x) * 0.5f, cy - fs * 0.5f);
                 bool vh;

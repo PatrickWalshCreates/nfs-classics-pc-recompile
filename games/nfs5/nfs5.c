@@ -8,7 +8,11 @@
 #include <string.h>
 
 const char game_title[] = "Need for Speed Porsche Unleashed (PC)";
+#ifdef NFS5_VEROK_PATCH
+const char game_exe[] = "nfs5.exe";      /* the same 3.5 code; its nfs5.dll (changes made in memory) is not used */
+#else
 const char game_exe[] = "Porsche.exe";
+#endif
 const char game_volume_label[] = "NFS5";
 
 extern const struct x86_fn_entry x86_functions_voodoo2[];
@@ -68,9 +72,11 @@ static int menus_shown(void) {
 void nfs5_render_setup(void);   /* render.c */
 void nfs5_fps60_setup(void);    /* fps60.c: 60 / 120 fps races */
 
+void nfs5_cheats_setup(void); /* cheats.c: the Cheats page */
 void game_setup(void) {
     nfs5_render_setup();
     nfs5_fps60_setup();
+    nfs5_cheats_setup();
     dinput_joy_profile = pad_profile;
     dsound_fill_interval_ms = sound_fill_interval_ms;
     host_pad_pointer(menus_shown);

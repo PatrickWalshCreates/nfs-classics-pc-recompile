@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Need for Speed Classics PC Installer: the bundle's executable. One installer for every game of this repo (kit/games/<id>/);
+# Builds and installs a game: run by the launcher (launcher/), or by hand with its own dialogs. One installer for every game of this repo (kit/games/<id>/);
 # the copy the player picks says which game is built, on the player's Mac, from their own files:
 #   1. Apple's Command Line Tools (clt.sh)
 #   2. the player's copy, a disc image (.iso, or the .cue/.bin of a data track) or an installed game folder: mac/import_disc.py
@@ -78,7 +78,7 @@ bash "$KIT/clt.sh" "$PROG" || fail "Apple's Command Line Tools are needed to bui
 # 2. the player's copy: a disc image or an installed game folder
 if [ -n "$GAME_ID" ]; then
   [ -f "$KIT/games/$GAME_ID/game.json" ] || fail "No game $GAME_ID in this installer."
-  imported "$GAME_ID" || fail "The game files of $(json "$KIT/games/$GAME_ID/game.json" title) are not in their folder any more. Run the installer again and choose Another copy."
+  imported "$GAME_ID" || fail "The game files of $(json "$KIT/games/$GAME_ID/game.json" title) are not in their folder any more. Add your copy of the game again."
   progress_window
 else
   SRC="${NFSPC_IMPORT_ISO:-}"
@@ -154,7 +154,7 @@ fi
 bash "$KIT/mac/assemble_app.sh" "$WORK/$GAME_ID" "$KIT" "$GAME_ID" "$TITLE" "$DEST/$TITLE.app" "$VERSION" "$ICON" \
   || fail "Putting the app in $DEST failed."
 rm -rf "$WORK/game" "$WORK/$GAME_ID" "$WORK/app.iconset" "$WORK/app.icns"   # the build's copy of the game's code goes; the game's files stay
-say 100 "Done: $TITLE is in $DEST${MISSING:+ (without $MISSING: run the installer again with your game folder and its disc image to add them)}"
+say 100 "Done: $TITLE is in $DEST${MISSING:+ (without $MISSING: add your game folder again with its disc image to have them)}"
 echo "installed: $DEST/$TITLE.app"
 ui && { sleep 1; open "$DEST/$TITLE.app"; }
 exit 0

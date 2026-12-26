@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Need for Speed Classics</title>
-<meta name="claude:search" content="Website of a free fan project that runs five classic PC racing games (1996 to 2000) as native apps on Apple Silicon Macs and modern Windows PCs, built from your own discs. Pick a game to fill the screen with its race, then read what was improved, the cheats menu, how building works and what is ready. Dark, full-bleed screenshots with yellow buttons.">
+<meta name="claude:search" content="Website of a free fan project that runs five classic PC racing games (1996 to 2000) as native apps on Apple Silicon Macs and modern Windows PCs, built from your own discs. Pick a game to fill the screen with its race, then read what was improved, the cheats menu, how building works, and download it for Mac or Windows. Dark, full-bleed screenshots with yellow buttons.">
 <meta name="description" content="Five Need for Speed PC games from 1996 to 2000, built from your own discs into real apps for Apple Silicon Macs and modern Windows PCs.">
 <meta property="og:title" content="Need for Speed Classics">
 <meta property="og:description" content="Five Need for Speed PC games from 1996 to 2000, built from your own discs into real apps for Apple Silicon Macs and modern Windows PCs.">
@@ -73,11 +73,11 @@ fieldset strong{display:block;padding-top:13px;font-size:16px;line-height:1.25}f
 <img src="img/nfs4-drive.webp" alt="" data-g="nfs4" loading="lazy">
 <img src="img/nfs5-chase.webp" alt="" data-g="nfs5" loading="lazy">
 </div>
-<div class="in"><nav><b>Need for Speed Classics</b><div><a class="m" href="#better">What's new</a><a class="m" href="#cheats">Cheats</a><a class="m" href="#how">How it works</a><a href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile">GitHub</a></div></nav></div>
+<div class="in"><nav><b>Need for Speed Classics</b><div><a class="m" href="#better">What's new</a><a class="m" href="#cheats">Cheats</a><a class="m" href="#how">How it works</a><a class="m" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile">GitHub</a><a href="#ready">Download</a></div></nav></div>
 <div class="in">
 <div id="head"><div><h1>The originals, running on today's computers</h1>
 <p id="say">Five Need for Speed PC games from 1996 to 2000, built from your own discs into real apps for Apple Silicon Macs and modern Windows PCs.</p></div>
-<div class="acts"><a class="btn" href="#ready">Can I play it?</a></div></div>
+<div class="acts"><a class="btn" data-os="mac" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Mac.dmg">Download for Mac</a><a class="btn" data-os="win" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Windows-Setup.exe">Download for Windows</a></div></div>
 <fieldset id="games"><legend>Pick a game</legend></fieldset>
 </div>
 </header>
@@ -149,19 +149,23 @@ fieldset strong{display:block;padding-top:13px;font-size:16px;line-height:1.25}f
 #ready .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);padding-top:40px}
 #ready .two>div{border-top:3px solid #fff;padding-top:20px}
 #ready h3{font-size:28px}#ready .st{font-weight:700;color:var(--go);padding:6px 0 12px;font-size:18px}
-#ready .two p:last-child{color:var(--dim)}
+#ready .two p{padding-bottom:14px}#ready .two p:last-child{color:var(--dim);font-size:16px}
 #ready .acts{display:flex;flex-wrap:wrap;gap:12px;padding-top:40px}
 @media(max-width:700px){#ready .two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="ready" class="band"><div class="in">
-<h2>There's no download yet, but it's close</h2>
-<p class="lead">Version 0.2.0 is being tested now. This is where each side stands (December&nbsp;26,&nbsp;2026).</p>
+<h2>Download it free</h2>
+<p class="lead">Version 0.2.1, December&nbsp;26,&nbsp;2026. You need your own copy of each game.</p>
 <div class="two">
-<div><h3>Apple Silicon Mac</h3><p class="st">All five games are playable</p><p>M1 or newer with macOS 15 or newer. Intel Macs aren't supported.</p></div>
-<div><h3>Modern Windows PC</h3><p class="st">Running on its first real PC</p><p>64-bit Windows 10 or 11. All five games have been built and raced on a real PC, and we're fixing what that turned up. This is for today's Windows, not the Windows 95 and 98 the games came out on.</p></div>
+<div><h3>Apple Silicon Mac</h3><p class="st">All five games are playable</p><p>M1 or newer with macOS 15 or newer. Intel Macs aren't supported.</p>
+<p><a class="btn" data-os="mac" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Mac.dmg">Download for Mac</a></p>
+<p>Open the download and drag the app to Applications. The first time, macOS blocks it because it isn't signed by Apple. Go to System Settings, Privacy &amp; Security, scroll down and choose Open Anyway.</p></div>
+<div><h3>Modern Windows PC</h3><p class="st">New: raced on one real PC so far</p><p>64-bit Windows 10 or 11, not the Windows 95 and 98 the games came out on.</p>
+<p><a class="btn" data-os="win" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Windows-Setup.exe">Download for Windows</a></p>
+<p>Run the setup. It isn't signed either, so Windows may warn you about it. Choose More info, then Run anyway. You don't need to be an administrator.</p></div>
 </div>
-<p class="lead">60 and 120 frames a second are in the menu too, marked experimental. Online play isn't supported.</p>
-<div class="acts"><a class="btn" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile">Follow it on GitHub</a><a class="btn b" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/CHANGELOG.md">Read the full change list</a></div>
+<p class="lead">Already have it? Install the new version over the old one, open it and press Update. Your saves stay. 60 and 120 frames a second are in the menu too, marked experimental. Online play isn't supported.</p>
+<div class="acts"><a class="btn b" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases">What's new and older versions</a></div>
 </div></section>
 
 <style>
@@ -184,6 +188,9 @@ footer .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 4
 
 <script>
 {
+// the visitor's own system first in the first screen; both stay
+const mine=/Win/.test(navigator.userAgent)?'win':/Mac/.test(navigator.userAgent)?'mac':'';
+if(mine)for(const a of document.querySelectorAll('#head .btn'))if(a.dataset.os!==mine){a.classList.add('b');a.parentNode.append(a)}
 const games=[
  ['nfs1','The Need for Speed','1996','Coastal roads, a Diablo and a dashboard you could almost touch. Special Edition, from the PC CD-ROM.'],
  ['nfs2','II Special Edition','1997','Exotics, prototypes and wild scenery, drawn the way a 3Dfx card drew it.'],

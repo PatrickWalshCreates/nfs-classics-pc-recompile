@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """mac/import_disc.py with a made-up game: a folder whose game sits in a subfolder, the data an installed game leaves on
-its CD ("cd_data"), and that data taken from a disc image (an ISO made with hdiutil). Run: python3 tests/import_disc_test.py"""
+its CD ("cd_data"), and that data taken from a disc image (an ISO made with hdiutil, or off a Mac with pycdlib). Run: python3 tests/import_disc_test.py"""
 import contextlib
 import hashlib
 import io
@@ -46,8 +46,26 @@ def setup(tmp):
     write(os.path.join(disc, "DATA", "MOVIES", "INTRO.MAD"), b"movie")
     write(os.path.join(disc, "DATA", "MUSIC", "SONGS.VIV"), b"music")
     iso = os.path.join(tmp, "disc.iso")
-    subprocess.run(["hdiutil", "makehybrid", "-quiet", "-iso", "-joliet", "-o", iso, disc], check=True)
+    make_iso(iso, disc)
     return folder, iso
+
+
+def make_iso(iso, folder):
+    if sys.platform == "darwin":
+        subprocess.run(["hdiutil", "makehybrid", "-quiet", "-iso", "-joliet", "-o", iso, folder], check=True)
+        return
+    import pycdlib
+    cd = pycdlib.PyCdlib()
+    cd.new(joliet=3)
+    for d, dirs, names in os.walk(folder):
+        rel = os.path.relpath(d, folder).replace(os.sep, "/")
+        at = "" if rel == "." else "/" + rel
+        if at:
+            cd.add_directory(at.upper(), joliet_path=at)
+        for n in names:
+            cd.add_file(os.path.join(d, n), (at + "/" + n).upper() + ";1", joliet_path=at + "/" + n)
+    cd.write(iso)
+    cd.close()
 
 
 def run(*argv):
@@ -96,7 +114,7 @@ def test_a_wrong_disc_image_is_refused_before_anything_is_copied():
         other = os.path.join(tmp, "other")
         write(os.path.join(other, "README.TXT"))
         iso = os.path.join(tmp, "other.iso")
-        subprocess.run(["hdiutil", "makehybrid", "-quiet", "-iso", "-joliet", "-o", iso, other], check=True)
+        make_iso(iso, other)
         code, out, err = run(folder, os.path.join(tmp, "root"), "--cd", iso)
         assert code == 6, (code, err)
         assert not os.path.exists(os.path.join(tmp, "root", "Fake Game")), "nothing copied"
@@ -140,7 +158,7 @@ def test_a_copy_protected_disc_still_gives_its_cd_data():
         write(os.path.join(disc, "DATA", "MOVIES", "INTRO.MAD"), b"movie")
         write(os.path.join(disc, "DATA", "MUSIC", "SONGS.VIV"), b"music")
         iso = os.path.join(tmp, "pdisc.iso")
-        subprocess.run(["hdiutil", "makehybrid", "-quiet", "-iso", "-joliet", "-o", iso, disc], check=True)
+        make_iso(iso, disc)
         code, out, err = run(folder, os.path.join(tmp, "root"), "--cd", iso)
         assert code == 0, (code, err)
         assert "missing=" not in out, out

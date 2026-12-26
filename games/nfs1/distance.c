@@ -33,11 +33,32 @@ static void copy_tables(void) {
     for (uint32_t d = 0; d < 64; d++) wr8(TEX_NEW + d, rd8(TEX_OLD + (d < FAR_OLD ? d : FAR_OLD - 1)));
 }
 
+/* A point-to-point track's file ends some slices after its finish (Coastal 1: slices 0-479, the finish at 434). The
+ * game unpacks slices 30 ahead of the camera, which ends in time; the 46 of hooks.txt do not. 0x43e244 (eax = slice)
+ * takes a slice without the file's mark "TRKD" for a damaged file and waits for a key: every race on such a track froze at the
+ * finish line (2026-12-26). Such a slice is now left out, as the game leaves out those before the start. */
+enum { G_TABLE = 0x5041fc, G_DATA = 0x5041f4, G_MASK = 0x504210, G_CLOSED = 0x504200, TRKD = 0x444b5254, MAX_SLICES = 600 };
+static int has_data(uint32_t slice) {
+    return slice < MAX_SLICES && rd32(rd32(G_DATA) + rd32(rd32(G_TABLE) + 4 * slice + 0x2c)) == TRKD;
+}
+extern void orig_f_0043e244(X86 *c);
+void f_0043e244(X86 *c) {
+    int32_t slice = (int32_t)(c->r[EAX] & rd32(G_MASK));
+    if (slice >= 0 && !rd32(G_CLOSED) && !has_data((uint32_t)slice)) { c->r[EAX] = 0; c->r[ESP] += 4; return; }
+    orig_f_0043e244(c);
+}
+
 /* 0x43f540(eax = view): loads the slices in view, [0x504220] of them, before the frame is projected and drawn */
 void f_0043f540(X86 *c) {
     copy_tables();
-    if (!want_long && (int32_t)rd32(G_DISTANCE) > FAR_OLD) {
-        wr32(G_DISTANCE, FAR_OLD);
+    static int32_t asked, given;                  /* the distance the game set, and what it was cut to near a track's end */
+    int32_t now = (int32_t)rd32(G_DISTANCE), camera = (int32_t)rd32(c->r[EAX] + 0x38) / 4;
+    if (now != given) asked = now;
+    int32_t d = want_long || asked <= FAR_OLD ? asked : FAR_OLD;
+    if (!rd32(G_CLOSED)) while (d > FAR_OLD && !has_data((uint32_t)(camera + d))) d--;
+    given = d;
+    if (d != now) {
+        wr32(G_DISTANCE, (uint32_t)d);
         wr32(G_LOADED_A, 0xffffffffu);            /* as 0x43f51c: the slices are loaded again */
         wr32(G_LOADED_B, 0xffffffffu);
         wr8(G_RELOAD, rd8(G_RELOAD) | 1);

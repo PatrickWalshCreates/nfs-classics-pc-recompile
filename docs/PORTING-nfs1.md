@@ -638,3 +638,57 @@ and a pulled pad reads as a pad at rest). The game drives no force feedback, so 
 counter sits under the game's top bar (`host_set_fps_spot`). Skip Intro Movies has no hook: TITLE.TGV is the game's CD
 check and a missing EA.TGV stops it, so skipping needs a code hook on the movie call. Not verified: car logs under load
 (two runs of one binary diverge after the first input).
+
+## The menus' pointer (2026-12-25)
+
+- The game's arrow was in the right place, with the system's arrow over it, and a new screen took it to the default item
+  until the mouse moved again. `games/nfs1/pointer.c`: the system's arrow goes at the first mouse message (window procedure
+  0x49bb7c); the game's own placing (0x4772bc) waits while the mouse is in use and is made at the next key or pad press.
+- Checked with the Windows engine under Wine: main menu, name box, Control Central, Car Showcase, a race's start, its
+  pause menu. The Windows compat layer got `dispatch_after_f` for the short Enter and Esc taps.
+
+## The automatic gearbox drives off (2026-12-25)
+
+- As made, an automatic car starts every race in neutral, and the game's crash reset puts it back there: the gas only revs
+  the engine until one shift up. This is the game's design, not a fault of the port. `games/nfs1/autostart.c` gives that
+  one shift when the gas is pressed.
+- The player's car (`[0x509e1c]`): selector +0x3e9 (0 manual, 1 reverse, 2 neutral, 3 drive), gear +0x3ed, last shift
+  +0x3d5. The shift is the game's own input bit (0x1000 in 0x4fb704), added after the players' input is read (0x4397f4) and
+  before it is recorded for the replay (0x44db34). Shifts count from race time 300 (0x513e70, 1/100 s), as for the player.
+- Setting: Race, "Automatic drives off" (`auto_drive`, default On). `NFSPC_AUTO_DRIVE=0`/`1` for tests. One player only.
+- Checked with the Windows engine under Wine, reading the car's state from memory: gas held from before the start (drive
+  at 3.02 s, then the game's own upshifts); a neutral the player chose stays; reverse can be reached with the gas down;
+  the manual gearbox is left alone; Original waits for the player's shift; the crash reset's values written into the car,
+  once and for 1.5 s; a replay of such a race gives the same speeds and revs at the same times.
+- Not checked: a real crash, the gas on a pad.
+
+## The Cheats page (2026-12-26)
+
+The game counts tournaments won at 0x52ad40 (saved in config.dat). One win opens the Warrior (0x4c5cc4; car 11, reached with
+the arrows on the player's car in Control Central, 0x4356c3) and Lost Vegas (0x4baf18); two open the extra modes (0x4baf10). The page writes the count and
+the flags, as 0x432e48 does (`games/nfs1/cheats.c`).
+
+Checked 2026-12-26 (Windows build under Wine): Lost Vegas in the track list, the Warrior chosen and raced to 145 mph on City, Rally
+and Mirror offered. Not checked: Lost Vegas raced; the unlocks after a restart.
+
+## Two freezes in a race (2026-12-26)
+
+Found on a real Windows PC (0.2.0 before release: "crossed the finish line, everything froze"; again at a checkpoint) and with a native
+Linux test build under gdb. The hang seen once in the 0.1.2 play-test may have been either.
+
+**The finish line** (`distance.c`). The streaming window raised from 30 to 46 slices for the long view distance asks for slices past the
+end of a point-to-point track's file. 0x43e244 checks each slice for the mark "TRKD"; without it, it takes the file as
+damaged and waits for a key (0x477008). Coastal 1 has slices 0-479 and its finish at slice 434: 434 + 46 = 480, so every race
+stopped at the line, 0.0 miles to go. Now a slice past the end is left out, as the game leaves out those before the start, and Long
+draws no further than the file.
+
+**The music** (`music.c`). 0x48bcfc takes the next block of the music stream: it read the block's size, then took the stream's mutex,
+then moved the read pointer by that size. With another thread's call in between, the pointer moved by the wrong block's size.
+In the stopped game: queue one block of 0x5d9 bytes at 0x21042269, read pointer 0x21042837, 0xb short (the block before was
+0x5ce). No block was found again and 0x4640d0 waits until the queue is full or empty. Now the mutex comes first, and the
+services that share one global (0x52481c) run one at a time.
+
+Checked 2026-12-26, the race of the report (Coastal 1, head to head, gas held), Linux build: before, stopped in the music at 105 s
+of race time (twice, once with thread switches made 50 times as frequent) or at the finish line (every run that reached it,
+2 of 2); after, past those points and to the results screen with Original and Long view distance. Not checked: the other tracks' finishes, a real
+Windows PC, a Mac.

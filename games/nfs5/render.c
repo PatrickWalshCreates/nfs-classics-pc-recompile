@@ -17,6 +17,8 @@ static int scale = 3, shape, trace;          /* shape: C_43, C_1610, C_169 */
 enum { C_43, C_1610, C_169 };
 static float widen = 1;                       /* the picture's width / its 4:3 width */
 
+float nfs5_widen(void) { return widen; }
+
 static void apply_size(void) {
     int h = 480 * scale, aw = shape == C_43 ? 4 : 16, ah = shape == C_43 ? 3 : shape == C_1610 ? 10 : 9;
     widen = (float)aw / (float)ah * 0.75f;

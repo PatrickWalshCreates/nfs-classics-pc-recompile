@@ -10,8 +10,11 @@ Windows. Bring your own disc; nothing of the games is included.
 | Your computer | State |
 |---|---|
 | **Apple Silicon Mac** (M1 or newer), macOS 15 or newer | All five games are playable |
-| **Modern Windows PC**, 64-bit Windows 10 or 11 | In testing: all five games built and raced on a real PC (2026-12-26); no download yet |
+| **Modern Windows PC**, 64-bit Windows 10 or 11 | All five games built and raced on a real PC (2026-12-26) |
 | Intel Macs, 32-bit Windows, Windows 95 to 8.1 | Not supported |
+
+**Download: [for Mac](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Mac.dmg) · [for Windows](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Windows-Setup.exe)**
+([all versions and what's new](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases), [how to install](#install-and-play), [the website](https://patrickwalshcreates.github.io/nfs-classics-pc-recompile/))
 
 ![Need for Speed III, chase view](docs/screenshots/nfs3-race-2.webp)
 
@@ -21,9 +24,7 @@ Windows. Bring your own disc; nothing of the games is included.
 
 ## What this fork adds
 
-Work in progress towards version 0.2.0, on the
-[`windows-and-fixes`](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/tree/windows-and-fixes) branch
-([changelog](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/CHANGELOG.md)). **There is no release of this fork yet.**
+Version 0.2.1 (2026-12-26), the first release of this fork ([changelog](CHANGELOG.md)).
 
 | | State (2026-12-26) |
 |---|---|
@@ -31,11 +32,12 @@ Work in progress towards version 0.2.0, on the
 | **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
 | **Disc images:** `.mdf` images can be read directly | Done |
 | **Lighter installs:** translating NFS III takes about 650 MB of memory; before, it ran out on an 8 GB machine | Done |
-| **Modern Windows (10 and 11):** all five games run as native 64-bit programs ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | In testing: all five games built and raced on a real PC (2026-12-26); no download yet |
+| **Modern Windows (10 and 11):** all five games run as native 64-bit programs ([how it is built](windows/README.md)) | Done; raced on one real PC so far |
 | **One pointer** in the other four games' menus too | Done |
 | **Porsche Unleashed** with Verok's patch 1.06 | Done |
-| **New launcher for Mac:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done, in the next installer |
-| **The same launcher for modern Windows** | In progress |
+| **Cheats page** in every game's settings menu (F1): all cars, all tracks, career money, the games' own fun codes | Done |
+| **New launcher, Mac and Windows:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done |
+| **NFS SE:** no more freeze at the finish line, nor at random in a race | Done; checked on one track |
 | **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
 
 ## What it is
@@ -76,7 +78,7 @@ Tested on an M1 Pro with a controller and the keyboard. All five games are playa
 
 | Game | Status |
 |---|---|
-| The Need for Speed SE | Playable. It hung once in a play-test (cause not found yet). In the cockpit at 16:9 and 16:10 the dash strip right of the map is stretched (streaky) |
+| The Need for Speed SE | Playable. The freezes in a race are fixed in 0.2.1. In the cockpit at 16:9 and 16:10 the dash strip right of the map is stretched (streaky) |
 | Need for Speed II SE | Fine |
 | Need for Speed III Hot Pursuit | Fine |
 | Need for Speed: High Stakes | Fine |
@@ -90,37 +92,31 @@ Tested on an M1 Pro with a controller and the keyboard. All five games are playa
 
 How it was made, step by step: [NFS SE](docs/PORTING-nfs1.md), [NFS II SE](docs/PORTING-nfs2.md), [NFS III](docs/PORTING-nfs3.md), [NFS High Stakes](docs/PORTING-nfs4.md), [NFS Porsche Unleashed](docs/PORTING-nfs5.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
-## Install and play (Mac)
+## Install and play
 
-Until this fork has its first release, use the original project's installer (0.1.2). It works, without the changes listed
-above.
+You need your own copy of each game (see "Supported copies" below) and about 1 GB of free disk space per game. Nothing of the
+games is included: each one is built on your computer from your copy. High Stakes and Porsche Unleashed also need a free fan
+patch, because copy protection locks the program on their discs; the launcher links to it.
 
-You need:
-- an **Apple Silicon Mac** (M1 or newer) with **macOS 15 or newer**;
-- **Apple's Command Line Tools** (the installer offers to install them);
-- free disk space: about 1 GB per game (the game's files, 460-570 MB; the translated code and its build are removed after
-  the install);
-- your own copy of one of the games above (see "Supported copies" below). Nothing of the games is included: the installer
-  builds the game on your Mac from your copy.
+**Mac** (Apple Silicon, macOS 15 or newer)
 
-1. Download `nfs-classics-pc-recompile-<version>.dmg` from the original project's [Releases](https://github.com/sanyokkua/nfs-classics-pc-recompile/releases), open it and drag
-   **Need for Speed Classics PC Installer** to Applications.
-2. **Open it.** The installer isn't notarized by Apple, so the first time macOS refuses. Close that message (don't move it
-   to the Trash), go to **System Settings > Privacy & Security**, scroll to the message about it, click **Open Anyway** and
-   confirm.
-3. **Apple's Command Line Tools.** The game is compiled with them. If they aren't installed, macOS offers to install them:
-   click Install, and the installer goes on by itself when they are there.
-4. **Choose your copy**: Disc image or Game folder. The installer checks which game it is (by the SHA-1 of its
-   executable), copies the files into `~/Library/Application Support/<game>/game`, translates the game's program and
-   compiles it. This is done once (on an M1 Pro about 30 seconds for NFS SE and NFS II SE, 2 minutes for NFS III, under a
-   minute for High Stakes and about 40 seconds for Porsche Unleashed), and a window shows how far it is.
-   A copy whose game program has copy protection (the original High Stakes and Porsche Unleashed CD executables) is
-   refused with a message: use an unpacked copy, or one updated with a patch whose game program has no copy protection.
-5. **The game's app** (names in the table above) is put in Applications (in `~/Applications` when Applications isn't
-   writable) and opens. Play it from there. You can delete the disc image and the installer afterwards; opening the
-   installer again offers Play or Rebuild (no disc needed) or adds another game.
+1. Download [Need-for-Speed-Classics-Mac.dmg](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Mac.dmg), open it and drag **Need for Speed Classics** to Applications.
+2. Open it. It isn't notarized by Apple, so the first time macOS refuses. Close that message (don't move it to the Trash), go to
+   **System Settings > Privacy & Security**, scroll to the message about it, click **Open Anyway** and confirm.
+3. If it asks for Apple's Command Line Tools, click Install. The games are compiled with them.
 
-The app's icon is the game's own (`NFSICONN.ICO`, `NFS2SEA.ICO`, `NFS3.ICO`, `NFSHS.ICO` or `NFS5.ico` from your copy).
+**Windows** (64-bit Windows 10 or 11)
+
+1. Download [Need-for-Speed-Classics-Windows-Setup.exe](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Windows-Setup.exe) and run it. It isn't signed, so Windows may warn
+   about it: choose **More info**, then **Run anyway**. It needs no administrator rights.
+2. Open **Need for Speed Classics** from the desktop or the Start menu.
+
+**Then, on both:** drop your disc image on the window, or click **Add your disc** (for the two games that need a patch, add the
+downloaded patch file as it is). It finds out which game it is and builds it, once; on an M1 Pro that takes 30 seconds to 2
+minutes. Then click **Race**. The disc image isn't needed afterwards.
+
+**Updating:** install the new version over the old one and open it. When a game was built by an earlier version, it shows an
+Update button. Saves and settings stay.
 
 ### Supported copies
 
@@ -187,6 +183,7 @@ Every row was proven in a race of that game: [NFS SE](docs/settings-audit.md), [
 | Graphics | Aspect | 4:3, 16:10, 16:9 | wide races show more at the sides (same height of view); 16:10 fills a MacBook screen. In High Stakes it is the game's own Wide Screen option, split screen included; in Porsche Unleashed it replaces the game's own wide screen (a letterbox), which then has no effect. NFS SE calls the rows Race resolution and Race aspect and has a third, Race drawing (GPU or CPU) |
 | Graphics | Race frame rate | Original (the game's own rate), 60 fps (experimental), 120 fps (experimental) | pictures at the screen's rate, with the cars and the camera placed between the game's last two steps; the race itself is unchanged, and a camera cut shows the game's own picture. NFS SE and NFS II SE: between the game's ~33 steps a second (NFS SE 60 and 120 are 66.7 and 133.3 pictures a second, 2 or 4 per step). NFS III: between its 64 steps a second. High Stakes and Porsche Unleashed: between their 32 steps a second. Original is the tested mode; the pause menu works at every rate |
 | Graphics | Race resolution, Race aspect, Race drawing | as Resolution and Aspect; GPU, CPU | NFS SE only: the 3D picture of a race at 1-4 x 640 x 480, its aspect, and whether the GPU or the CPU draws it |
+| Race | Automatic drives off | Original, On (default) | NFS SE only: with the automatic gearbox, pressing the gas puts the car in drive at the start and after a crash. Original: it waits in neutral until you shift up once, as in 1996 |
 | Graphics | View distance | Original, Long | NFS SE only: Long draws the track and scenery 44 slices ahead instead of 28, at the game's far view (F3) |
 | Graphics | Fast loading | Off, On (default On) | NFS III only: the menu music no longer fades out for about a second before a race or movie loads |
 | Graphics | Anisotropic Filtering, Anti-Aliasing (MSAA), Cut-out Edges | Off-16x, Off-4x, Original or Smooth | NFS II SE, NFS III, High Stakes and Porsche Unleashed (the games drawn through Glide): sharper road and walls at a low angle, smoother polygon edges, smoother tree and fence outlines |
@@ -200,7 +197,12 @@ Every row was proven in a race of that game: [NFS SE](docs/settings-audit.md), [
 | Controls | Vibration | Off, On | the pad's rumble when the game asks for force feedback |
 | Controls | Reset Controls | Reset button | every pad control, the sticks and the keys back to the default layout |
 | Controls | Full Screen, Settings | information | the keys that switch full screen and open this menu |
-| About | Saves, Logs | Open buttons | the game's `save/` folder and its log, in Finder |
+| Cheats | Unlock All Cars and Tracks, Unlock The Extra Modes | Unlock buttons | NFS SE: the Warrior, Lost Vegas, and the Rally and Mirror versions of the tracks |
+| Cheats | Cars, tracks and tours | Unlock buttons | NFS II SE, NFS III and High Stakes: the games' own cheat codes, one row each; the fun ones (heavier traffic, odd gravity and so on) are rows of their own |
+| Cheats | Add $5,000,000 | button | High Stakes: for the career you have open |
+| Cheats | All Cars, All Tracks | Off, On | Porsche Unleashed: every car and track outside Evolution; your save is not changed |
+| Cheats | Evolution Money | button | Porsche Unleashed: 50,000 more for the Evolution you have open |
+| About | Saves, Logs | Open buttons | the game's `save/` folder and its log, in Finder (File Explorer on Windows) |
 
 ### Saving and quitting
 

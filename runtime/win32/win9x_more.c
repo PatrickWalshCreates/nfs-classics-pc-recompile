@@ -152,7 +152,11 @@ static void GetLogicalDriveStringsA(X86 *c) {
     RET(c, 2, sizeof s - 1);
 }
 /* volume label: a game's own (game_volume_label, for example the disc's), else none */
+#ifdef _WIN32
+extern const char game_volume_label[];   /* runtime/compat/defaults */
+#else
 __attribute__((weak)) const char game_volume_label[] = "";
+#endif
 static void GetVolumeInformationA(X86 *c) {
     const char *r = gstr(ARG(0));
     int cd = r && toupper((unsigned char)r[0]) == 'D';

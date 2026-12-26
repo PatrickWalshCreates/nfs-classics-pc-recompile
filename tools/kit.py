@@ -4,7 +4,7 @@
 
     python3 -I tools/kit.py <release build dir> <deps dir> <kit dir>
 
-The kit dir becomes "Need for Speed Classics PC Installer.app/Contents/Resources/kit" (see tools/make_dmg.sh):
+The kit dir becomes "Need for Speed Classics.app/Contents/Resources/kit" (see tools/make_dmg.sh):
 
 recomp/               the lifter (x86lift.py, x86scan.py, le.py, pe.py: Python, standard library) and the Capstone
                       module with its libcapstone.dylib (BSD-3-Clause; the lifter's decoder). All run on Apple's /usr/bin/python3.
@@ -16,7 +16,7 @@ runtime/, overlay/    the headers the lifted code, the loader (runtime/win32/mai
 lib/                  libpc_runtime.a: x86 runtime, Win32 layer, host with its shaders, Dear ImGui overlay (strip -S: no paths)
 Frameworks/           the app's libraries (SDL3 for the minimum macOS, MoltenVK), ad-hoc signed
 tools/                ico_icon.py: the app icon from the player's disc
-mac/                  import_disc.py, game_variant.py, build_game.sh, assemble_app.sh (copied by make_dmg.sh)
+mac/                  import_disc.py, game_variant.py, launcher_copy.py, build_game.sh, assemble_app.sh (copied by make_dmg.sh)
 
 A game is added to the installer by adding games/<id>/ (game.json and its .c files); nothing here lists games.
 The model comes from NFSU2Deadware (MIT, LICENSES/MIT-NFSU2Deadware.txt) by way of the kit's other ports.

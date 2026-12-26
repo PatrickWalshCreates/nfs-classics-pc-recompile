@@ -3,7 +3,7 @@
 # The players' DMG holds no game code and no game data. Fails on:
 #   - the disc's files by name (executables, DLLs, the game's archives, movies, sound banks, disc images) or the lifted code
 #     by name (rec_NN.c, rec_table.c, rec_funcs.h) or the game's program, or an icon (*.icns, *.ico: the game's icon is made
-#     from the player's copy at install time; the DMG has none)
+#     from the player's copy at install time; the DMG has only the launcher's own, launcher.icns)
 #   - any file larger than MAX_MB (a disc asset: the kit's libraries are far smaller)
 #   - a file with more than MAX_SUBS distinct lifted function names (f_00XXXXXX): the runtime and the game's files refer to
 #     the game's functions by address, so their files name a handful at most; a lifted source names thousands, so this catches
@@ -46,7 +46,8 @@ while IFS= read -r f; do bad "a game file by name: ${f#$MNT/}"; done < <(find "$
   -o -iname '*.icns' -o -iname '*.qfs' -o -iname '*.eas' -o -iname '*.fsh' -o -iname '*.fam' -o -iname '*.bnk' -o -iname '*.tgv' \
   -o -iname '*.tri' -o -iname '*.fmm' -o -iname '*.cfm' -o -iname '*.pdn' -o -iname '*.inv' -o -iname '*.rpl' -o -iname '*.fsb' \
   -o -name 'rec_[0-9]*.c' -o -name 'rec_[0-9]*.o' -o -name rec_table.c -o -name rec_funcs.h \
-  -o -path '*.app/Contents/MacOS/nfs*' -not -name installer \) -not -path '*/Applications/*')
+  -o -path '*.app/Contents/MacOS/nfs*' -not -name installer \) -not -path '*/Applications/*' \
+  -not -path "$MNT/Need for Speed Classics.app/Contents/Resources/launcher.icns")
 python3 -I - "$MNT" "$MAX_MB" "$MAX_SUBS" "$EXES" "${DIRS[@]}" <<'PY' || fail=1
 import hashlib, os, pwd, re, sys
 mnt, max_mb, max_subs, exes, discs = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4].upper().split(), sys.argv[5:]

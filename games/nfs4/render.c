@@ -31,6 +31,7 @@ static int wide_env = -1;           /* NFSPC_WIDE: the test hook forces the flag
 static int shape_1610;              /* the widened picture is 16:10 (else 16:9) */
 static float ext;                   /* the extra width on each side, in the game's 640 x 480 units */
 #define EXT ext
+float nfs4_wide_ext(void) { return wide ? ext : 0; }     /* the extra width on each side of the picture shown now */
 static void sync_wide(void) {
     if (wide_env >= 0) wr32(G_WIDE, (uint32_t)wide_env);
     int w = rd32(G_WIDE) != 0;

@@ -43,7 +43,8 @@ class PE:
         for s in secs:
             if not s['raw']:        # uninitialised data (.bss): a raw size but no file data
                 continue
-            n = min(s['rsize'], s['vsize'])
+            # as Windows: the file's data up to the end of the section's last page
+            n = min(s['rsize'], (s['vsize'] + 0xfff) & ~0xfff, size - s['va'], len(self.data) - s['raw'])
             img[s['va']:s['va'] + n] = self.data[s['raw']:s['raw'] + n]
         u32 = lambda rva: struct.unpack_from('<I', img, rva)[0]
         relocs = []

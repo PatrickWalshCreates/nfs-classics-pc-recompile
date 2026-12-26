@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.24)
 project(nfs_classics_pc C CXX)
+if(WIN32)
+  enable_language(RC)
+endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)
@@ -58,12 +61,23 @@ add_library(pc_runtime STATIC
   ${OVERLAY_DIR}/core-vulkan/overlay_core.cpp ${OVERLAY_DIR}/core-vulkan/overlay_vk.cpp
   ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
   ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp)
+if(WIN32)
+  file(GLOB COMPAT_DEFAULTS runtime/compat/defaults/*.c)
+  target_sources(pc_runtime PRIVATE runtime/compat/win_compat.c ${COMPAT_DEFAULTS})
+  target_include_directories(pc_runtime PUBLIC runtime/compat/include)
+  target_compile_options(pc_runtime PUBLIC "$<$<COMPILE_LANGUAGE:C,CXX>:-include;${CMAKE_SOURCE_DIR}/runtime/compat/win_compat.h>")
+  target_compile_definitions(pc_runtime PUBLIC __USE_MINGW_ANSI_STDIO=1 _FILE_OFFSET_BITS=64 _CRT_RAND_S)
+endif()
 add_dependencies(pc_runtime host_shaders)
 target_include_directories(pc_runtime PUBLIC runtime/x86 ${OVERLAY_DIR}
   PRIVATE ${OVERLAY_DIR}/core-vulkan ${IMGUI_DIR} ${IMGUI_DIR}/backends ${GEN_DIR} ${VULKAN_HEADERS})
 target_compile_definitions(pc_runtime PRIVATE IMGUI_IMPL_VULKAN_NO_PROTOTYPES
   NFSPC_PORT_VERSION="${PORT_VERSION}" NFSPC_PORT_COMMIT="${PORT_COMMIT}")
-target_link_libraries(pc_runtime PUBLIC SDL3::SDL3 objc "-framework Foundation")
+if(WIN32)
+  target_link_libraries(pc_runtime PUBLIC SDL3::SDL3 winmm shell32)
+else()
+  target_link_libraries(pc_runtime PUBLIC SDL3::SDL3 objc "-framework Foundation")
+endif()
 target_compile_options(pc_runtime PRIVATE -Wall -Wextra)
 set_source_files_properties(${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp ${IMGUI_DIR}/imgui_tables.cpp
   ${IMGUI_DIR}/imgui_widgets.cpp ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp ${OVERLAY_DIR}/core-vulkan/overlay_core.cpp
@@ -78,6 +92,10 @@ set(NFSPC_GAME "nfs1" CACHE STRING "game id")
 set(NFSPC_GAME_DEFS "" CACHE STRING "the variant's definitions for the game's own files (game.json \"variants\" \"define\")")
 if(NFSPC_GEN)
   file(GLOB GEN_SRC ${NFSPC_GEN}/rec_*.c ${NFSPC_GEN}/mod_*/*.c)
+  if(WIN32)
+    file(GLOB GEN_HOOKS ${NFSPC_GEN}/hook_*.c)
+    list(APPEND GEN_SRC ${GEN_HOOKS})
+  endif()
   add_library(game_rec STATIC ${GEN_SRC})
   file(GLOB GEN_MODS LIST_DIRECTORIES true ${NFSPC_GEN}/mod_*)
   target_include_directories(game_rec PRIVATE runtime/x86 ${NFSPC_GEN} ${GEN_MODS})
@@ -85,6 +103,11 @@ if(NFSPC_GEN)
   file(GLOB GAME_SRC games/${NFSPC_GAME}/*.c)
   add_executable(${NFSPC_GAME} runtime/win32/main.c ${GAME_SRC})
   target_link_libraries(${NFSPC_GAME} PRIVATE game_rec pc_runtime)
+  if(WIN32)
+    target_sources(${NFSPC_GAME} PRIVATE windows/app.rc)
+    set_target_properties(${NFSPC_GAME} PROPERTIES WIN32_EXECUTABLE ON)
+    target_link_options(${NFSPC_GAME} PRIVATE -static)     # libgcc, libstdc++, winpthread: only SDL3.dll goes beside it
+  endif()
   if(NFSPC_GAME_DEFS)
     target_compile_definitions(${NFSPC_GAME} PRIVATE ${NFSPC_GAME_DEFS})
   endif()

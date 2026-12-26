@@ -1,6 +1,6 @@
 # AGENTS.md: Need for Speed Classics PC for Mac
 
-Five Windows PC Need for Speed games (1996-2000) as native Apple Silicon macOS apps, by static recompilation: the port's own
+Five Windows PC Need for Speed games (1996-2000) as native apps for Apple Silicon Macs and modern Windows (10 and 11, 64-bit), by static recompilation: the port's own
 x86 lifter turns the game's executable into C, a Win32 + 3Dfx Glide runtime replaces Windows and the PC (Metal/Vulkan via
 MoltenVK, SDL3). The player supplies their own disc image or installed folder; the DMG holds no game code. Read
 [README.md](README.md) first, then the porting log of the game you touch (`docs/PORTING-nfsN.md`).
@@ -9,7 +9,7 @@ MoltenVK, SDL3). The player supplies their own disc image or installed folder; t
 
 | id | Game | Status |
 |---|---|---|
-| nfs1 | The Need for Speed SE | playable; hung once in a play-test (cause not found); streaks after a camera switch once (not reproduced) |
+| nfs1 | The Need for Speed SE | playable; streaks after a camera switch once (not reproduced) |
 | nfs2 | Need for Speed II SE | fine |
 | nfs3 | Need for Speed III Hot Pursuit | fine |
 | nfs4 | Need for Speed: High Stakes | fine |
@@ -25,19 +25,22 @@ MoltenVK, SDL3). The player supplies their own disc image or installed folder; t
   Vulkan picture and effects, SDL3 input and sound.
 - `games/<id>/`: `game.json` (title, executable SHA-1s, variants), `hooks*.txt`, and the game's own C (`fps60.c`,
   `render.c`, `nfsN.c`, `simtest.c`).
-- `overlay/` settings menu (Dear ImGui). `installer/`, `mac/` the installer app and its import/build/app scripts.
+- `overlay/` settings menu (Dear ImGui). `launcher/` the app players open (its README).
+  `installer/`, `mac/` the import/build/app scripts it runs.
 - `tools/` kit, DMG, publish check. `tests/` tests. `docs/` porting logs, research, settings audits.
 - `site/` the website, on `main` only; `.github/workflows/site.yml` puts it on GitHub Pages.
 
 ## Build, test, DMG
 
 - Dependencies: `tools/build_deps.sh` (SDL3, MoltenVK, Capstone into `build/deps`).
-- Test through a dev DMG and the installer. There is no ctest: the tests are plain scripts in `tests/`.
+- Test through a dev DMG and the launcher. There is no ctest: the tests are plain scripts in `tests/`.
+- Everything on one Mac with Homebrew: `tools/build_here.sh`.
 - Release DMG: `tools/make_dmg.sh` (needs committed sources and deps built for macOS 15).
+- Windows setup program (on Linux): `tools/make_win_setup.sh`; its build script is `installer/win/install.py`.
 - Dev DMG for this Mac: `NFSPC_DEV_DMG=1 NFSPC_BUILD_DIR=build-dmg tools/make_dmg.sh`.
 - The DMG holds no game code: `tests/dmg_no_game_code.sh <dmg> [game folder ...]` (`make_dmg.sh` runs it).
 - Unit tests: `python3 tests/import_disc_test.py`,
-  `tests/platform_names_test.py`, `tests/x87_difftest.py` (needs capstone and unicorn).
+  `tests/mac_compile_test.py <zig>` (after any change in `games/*/*.c`), `tests/platform_names_test.py`, `tests/x87_difftest.py` (needs capstone and unicorn).
 - Before a push: `tools/publish_check.sh`.
 - Installer environment: `NFSPC_IMPORT_ISO`, `NFSPC_INSTALL_DIR`, `NFSPC_REBUILD`, `NFSPC_NO_UI`, `NFSPC_BUILD_JOBS`.
 

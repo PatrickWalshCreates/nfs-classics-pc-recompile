@@ -15,11 +15,34 @@
   ],
   "icon": "NFS5.ico",
   "cd_data": [
-    { "path": "FEData/Movies", "what": "the movies" },
-    { "path": "GameData/Music/ZZZYMUS.VIV", "what": "the music" },
-    { "path": "FEData/Chron", "what": "the Porsche Chronicle pictures" }
+    {
+      "path": "FEData/Movies",
+      "what": "the movies"
+    },
+    {
+      "path": "GameData/Music/ZZZYMUS.VIV",
+      "what": "the music"
+    },
+    {
+      "path": "FEData/Chron",
+      "what": "the Porsche Chronicle pictures"
+    }
   ],
   "protected_exes": {
-    "PORSCHE.ICD": ["aa6508d77fe82a98378196a3b24e901e563ba491", "b969ced74f7a4638848eb01a22729e9c870762cd"]
-  }
+    "PORSCHE.ICD": [
+      "aa6508d77fe82a98378196a3b24e901e563ba491",
+      "b969ced74f7a4638848eb01a22729e9c870762cd"
+    ]
+  },
+  "variants": [
+    {
+      "name": "Verok's patch 1.06",
+      "edition": "the CD's files with Verok's patch 1.06: nfs5.exe (EA's 3.5 program; its nfs5.dll is not used), with the CD's 3Dfx renderer Drivers\\voodoo2z.dll",
+      "exe": "nfs5.exe",
+      "exe_sha1": [
+        "d288a4b6d1da47de83459c9b9835a8d8901e4a8b"
+      ],
+      "define": "NFS5_VEROK_PATCH"
+    }
+  ]
 }

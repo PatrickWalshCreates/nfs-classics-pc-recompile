@@ -18,6 +18,17 @@ headless). Model: `games/nfs4`. Measured on an M1 Pro; unverified items say so. 
 | Build | Executable (SHA-1) | How | Hooks |
 |---|---|---|---|
 | 3.5, no copy protection | `Porsche.exe` `2dc8a38a…` | lifted as it is | `hooks.txt` |
+| Verok's patch 1.06 (2026-12-25) | `nfs5.exe` `d288a4b6…` (variant, `NFS5_VEROK_PATCH`) | the same 3.5 code at the same addresses | `hooks.txt` |
+
+Verok's `nfs5.exe` has the entry point and section layout of 3.5; its `nfs5.dll` makes its changes in memory at start and is
+not loaded here (`GetVersion`, its one import, is never called), so its own fixes and settings do not apply. Two differences
+mattered: the import names lie past `.rdata`'s virtual size (the loaders now read to the end of the section's last page, as
+Windows does), and there is no relocation table: `x86scan.py` (`GuessedRelocs`) takes any operand or aligned data word that
+points into the image as a pointer. Checked against the real table of `nfs4.exe`: 259 of 259 jump tables, 5,963 of 6,005
+functions; those looked at of the 42 others were labels inside functions already lifted or pointers in unaligned data.
+The game folder also needs the CD's `install.txt`. Measured with the Windows engine under Wine (software rendering,
+2026-12-25): create player, quick race (Côte d'Azur, 356 A, 4 opponents), pause menu. Not checked: sound, the pad, a whole
+race, the four added cars, the Mac build.
 
 Any other `Porsche.exe` is refused with exit 5 and the SHA-1 it found (installer: "This copy of the game is not
 supported …"). The CD's executable is copy-protected (`PORSCHE.ICD`, 1.0 on the disc and 3.5 after EA's patch); the port
@@ -416,3 +427,12 @@ choppy with broken sound; the pad did nothing in a race's pause menu. Review of 
   the screen's refresh is not fixed.
 - Section 5's step length (32 a second, 31 ms) predates the 64 a second measured in section 8; the 60/120 modes were
   not re-checked against it.
+
+## The Cheats page (2026-12-26)
+
+All Cars sets the game's own flag (0x691a04) as the car lists are made (0x4f3e40); All Tracks opens the tracks of type 3 while the
+track lists are made (0x4fbc10). Both are the port's settings, the save is not touched. Evolution Money adds to 0x691d90, as the
+game's own cash code does (`games/nfs5/cheats.c`).
+
+Checked 2026-12-26 (Windows build under Wine), a new player in a quick race: 15 cars became 84 and 4 tracks 14; $11,000 became
+$61,000 on the Evolution screen. Not checked: a race with an unlocked car or track.

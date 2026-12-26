@@ -153,12 +153,14 @@ namespace
     bool LoadLibraryAndGlobals()
     {
         const char *tries[3] = { getenv("NFSPC_VULKAN_LIB"), nullptr, nullptr };
+#ifndef _WIN32                      // Windows: the driver's vulkan-1.dll, SDL's default
         std::string bundled;
         if (const char *base = SDL_GetBasePath()) {     // <app>/Contents/Resources/ -> ../Frameworks
             bundled = std::string(base) + "../Frameworks/libMoltenVK.dylib";
             tries[1] = bundled.c_str();
         }
         tries[2] = "/opt/homebrew/lib/libMoltenVK.dylib";
+#endif
         bool ok = false;
         for (const char *t : tries)
             if (t && SDL_Vulkan_LoadLibrary(t)) {
@@ -297,6 +299,14 @@ namespace
         vkEnumeratePhysicalDevices(g_inst, &n, nullptr);
         std::vector<VkPhysicalDevice> devs(n);
         vkEnumeratePhysicalDevices(g_inst, &n, devs.data());
+        // a laptop with two GPUs: the separate one first, the software renderer last
+        auto rank = [](VkPhysicalDevice d) {
+            VkPhysicalDeviceProperties p;
+            vkGetPhysicalDeviceProperties(d, &p);
+            return p.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 0 : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 1
+                 : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU ? 3 : 2;
+        };
+        std::stable_sort(devs.begin(), devs.end(), [&](VkPhysicalDevice a, VkPhysicalDevice b) { return rank(a) < rank(b); });
         for (VkPhysicalDevice d : devs) {
             uint32_t qn = 0;
             vkGetPhysicalDeviceQueueFamilyProperties(d, &qn, nullptr);
