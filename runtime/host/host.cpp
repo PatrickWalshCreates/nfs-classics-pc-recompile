@@ -69,11 +69,13 @@
 // The menu's words for this system. The Windows key is Windows' own, so Cmd shortcuts are named on the Mac only.
 #ifdef _WIN32
 #define FILE_MANAGER "File Explorer"
+#define THE_COMPUTER "Windows"
 #define CMD_F ""
 #define CMD_F_KEYS ""
 #define CMD_COMMA ""
 #else
 #define FILE_MANAGER "Finder"
+#define THE_COMPUTER "the Mac"
 #define CMD_F "Cmd+F or "
 #define CMD_F_KEYS "Cmd+F  /  "
 #define CMD_COMMA "Cmd+,  /  "
@@ -245,16 +247,18 @@ namespace
 
 #endif
 
+    std::string g_app_folder = "Need for Speed Classics PC";    // Windows: host_set_app_folder
+
     bool MakeDirs(const char *title)
     {
 #ifdef _WIN32
-        // %LOCALAPPDATA%/Need for Speed Classics PC/<title>
+        // %LOCALAPPDATA%/Need for Speed Classics PC/<title>, or the folder host_set_app_folder names
         const char *local = getenv("LOCALAPPDATA");
         if (!local || !*local)
             return false;
         std::string app = local;
         std::replace(app.begin(), app.end(), '\\', '/');
-        app += "/Need for Speed Classics PC";
+        app += "/" + g_app_folder;
         mkdir(app.c_str(), 0755);
         // a folder name without what Windows does not allow in one ("Need for Speed: High Stakes")
         std::string folder = title;
@@ -290,7 +294,12 @@ namespace
     // game.prev.log).
     void RedirectLog()
     {
-        if (isatty(STDERR_FILENO) || getenv("NFSPC_LOG_STDERR"))
+#ifdef _WIN32
+        bool terminal = compat_is_console(STDERR_FILENO);
+#else
+        bool terminal = isatty(STDERR_FILENO);
+#endif
+        if (terminal || getenv("NFSPC_LOG_STDERR"))
             return;
         std::string log = g_logs + "/game.log";
 #ifdef _WIN32
@@ -300,7 +309,11 @@ namespace
 #endif
         if (freopen(log.c_str(), "w", stderr))
             dup2(fileno(stderr), STDOUT_FILENO);
+#ifdef _WIN32
+        setvbuf(stderr, nullptr, _IONBF, 0);    // Windows has no line buffering: a crash would lose the last lines
+#else
         setvbuf(stderr, nullptr, _IOLBF, 0);
+#endif
     }
 
     // A windowed run works in player/ (settings.ini there, as in every port): paths given in the environment for
@@ -443,7 +456,7 @@ namespace
         original.help = "Turns every picture effect off again (resolution and aspect stay).";
         original.where = "The picture: at once."; original.action = ApplyOriginal; original.action_label = "Apply";
         t.push_back(original);
-        t.push_back(Row("Audio", "Master Volume", "The whole game's sound, before the Mac's volume.",
+        t.push_back(Row("Audio", "Master Volume", "The whole game's sound, before " THE_COMPUTER "'s volume.",
                         "All the game's sound: at once.", kPct, 11, 10, "volume", kPctV, ApplyVolume));
         t.push_back(Row("Audio", "Mute", "Silences the game; the volume stays as it is.",
                         "All the game's sound: at once.", kOffOn, 2, 0, "mute", k01, ApplyMute));
@@ -1429,6 +1442,12 @@ const char *host_dir(const char *which)
     if (!strcmp(which, "save")) return g_save.c_str();
     if (!strcmp(which, "logs")) return g_logs.c_str();
     return nullptr;
+}
+
+void host_set_app_folder(const char *name)
+{
+    if (name && *name && g_root.empty())
+        g_app_folder = name;
 }
 
 int host_add_option(const OverlayOption *opt)

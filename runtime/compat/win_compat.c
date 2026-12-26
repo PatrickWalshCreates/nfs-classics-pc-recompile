@@ -66,10 +66,15 @@ void compat_sleep_ns(uint64_t ns) {
     if (timer && SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE)) WaitForSingleObject(timer, INFINITE);
     else Sleep((DWORD)((ns + 999999) / 1000000));
 }
+int compat_is_console(int fd) {
+    DWORD mode;
+    return GetConsoleMode((HANDLE)_get_osfhandle(fd), &mode) != 0;
+}
 void compat_begin_game(void) { timeBeginPeriod(1); }
 void compat_raise_thread_priority(void) { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL); }
 void compat_error_box(const char *title, const char *text) {
-    if (!getenv("NFSPC_SECONDS")) MessageBoxA(NULL, text, title, MB_OK | MB_ICONERROR);   /* not in a test run */
+    if (getenv("NFSPC_SECONDS") || getenv("NFSPC_HEADLESS") || getenv("NFSPC_NO_ERROR_BOX")) return;   /* a test run, or the launcher tells */
+    MessageBoxA(NULL, text, title, MB_OK | MB_ICONERROR);
 }
 int compat_beside_exe(const char *name, char *out, size_t n) {
     char p[PATH_MAX];

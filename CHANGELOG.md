@@ -28,6 +28,7 @@ Press Update; your saves and settings stay.
 - **Porsche Unleashed, another copy:** a folder with the CD's files and Verok's patch 1.06 (`nfs5.exe`) works.
 - **Disc images:** .mdf images (raw sectors with subchannel data) are read; until now they had to be converted first.
 - **Settings menu on Windows:** it names Windows' keys and File Explorer, not the Mac's.
+- **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
 - Building a game needs far less memory.
 - **Modern Windows (64-bit Windows 10 and 11), new:** the same launcher, with a setup program. It builds each game on the
   PC from the player's own disc, with everything it needs inside; no administrator rights. Tested under Wine, not yet on a

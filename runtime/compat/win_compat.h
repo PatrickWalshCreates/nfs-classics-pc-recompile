@@ -38,6 +38,7 @@ void compat_open_folder(const char *path);
 void compat_raise_thread_priority(void);
 void compat_error_box(const char *title, const char *text);
 int compat_beside_exe(const char *name, char *out, size_t n);   /* <folder of the .exe>/name: 1 if it exists */
+int compat_is_console(int fd);                   /* isatty() also says yes to a program that has no console at all */
 void compat_begin_game(void);                    /* 1 ms scheduler ticks for the whole run */
 void *compat_reserve_memory(size_t size, size_t commit_now);
 
