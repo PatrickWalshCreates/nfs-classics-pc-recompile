@@ -646,3 +646,18 @@ check and a missing EA.TGV stops it, so skipping needs a code hook on the movie 
   0x49bb7c); the game's own placing (0x4772bc) waits while the mouse is in use and is made at the next key or pad press.
 - Checked with the Windows engine under Wine: main menu, name box, Control Central, Car Showcase, a race's start, its
   pause menu. The Windows compat layer got `dispatch_after_f` for the short Enter and Esc taps.
+
+## The automatic gearbox drives off (2026-12-25)
+
+- As made, an automatic car starts every race in neutral, and the game's crash reset puts it back there: the gas only revs
+  the engine until one shift up. This is the game's design, not a fault of the port. `games/nfs1/autostart.c` gives that
+  one shift when the gas is pressed.
+- The player's car (`[0x509e1c]`): selector +0x3e9 (0 manual, 1 reverse, 2 neutral, 3 drive), gear +0x3ed, last shift
+  +0x3d5. The shift is the game's own input bit (0x1000 in 0x4fb704), added after the players' input is read (0x4397f4) and
+  before it is recorded for the replay (0x44db34). Shifts count from race time 300 (0x513e70, 1/100 s), as for the player.
+- Setting: Race, "Automatic drives off" (`auto_drive`, default On). `NFSPC_AUTO_DRIVE=0`/`1` for tests. One player only.
+- Checked with the Windows engine under Wine, reading the car's state from memory: gas held from before the start (drive
+  at 3.02 s, then the game's own upshifts); a neutral the player chose stays; reverse can be reached with the gas down;
+  the manual gearbox is left alone; Original waits for the player's shift; the crash reset's values written into the car,
+  once and for 1.5 s; a replay of such a race gives the same speeds and revs at the same times.
+- Not checked: a real crash, the gas on a pad.

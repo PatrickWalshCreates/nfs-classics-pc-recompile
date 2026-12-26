@@ -15,6 +15,8 @@ Options, then Rebuild, for each; your saves and settings stay.
 - **Need for Speed III, 16:9 and 16:10:** the 3 2 1 GO, the other big messages and the light bar under the mirror are in
   the middle.
 - **The Need for Speed SE and II SE, mouse:** the same one pointer; it stays in place when a click opens a new screen.
+- **The Need for Speed SE, automatic gearbox:** press the gas and the car drives off, at the start and after a crash. In 1996 it
+  sat in neutral until you shifted up once; that is still there: F1, Race, "Automatic drives off": Original.
 - **High Stakes, mouse:** the same one pointer, also in the 16:9 pause menu.
 - **Porsche Unleashed, mouse:** at 16:10 and 16:9 the menus' pointer is where the mouse is; it was off towards the sides.
 - **Porsche Unleashed, another copy:** a folder with the CD's files and Verok's patch 1.06 (`nfs5.exe`) works.

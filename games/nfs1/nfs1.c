@@ -145,6 +145,7 @@ static void nfs1_key(int vk, int sc, int down) {
 
 void nfs1_render_setup(void);    /* render.c: upscaled and 16:9 race picture */
 void nfs1_distance_setup(void);  /* distance.c: the View distance row */
+void nfs1_autostart_setup(void); /* autostart.c: the automatic gearbox drives off with the gas */
 void nfs1_fps60_setup(void);     /* fps60.c: 60 / 120 fps races */
 
 void game_setup(void) {
@@ -152,6 +153,7 @@ void game_setup(void) {
     host_set_fps_spot(0.0f, 0.09f);    /* the FPS counter under the top bar, left (the cockpit fills the bottom) */
     nfs1_distance_setup();
     nfs1_fps60_setup();
+    nfs1_autostart_setup();
     win32_joy_profile = nfs1_pad;
     if (!getenv("NFSPC_NO_TAP")) host_on_key(nfs1_key);   /* after user32 set its own (win32_init_user32) */
     host_pad_key(HOST_PAD_A, 0x0d);
