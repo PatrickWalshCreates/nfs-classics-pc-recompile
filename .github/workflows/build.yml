@@ -151,7 +151,13 @@ jobs:
           f=Need-for-Speed-Classics-Windows-Setup.exe
           mkdir out && cp in/*-setup.exe "out/$f" && (cd out && sha256sum "$f" > "$f.sha256")
           { cat docs/release-notes-top.md; echo; awk -v v="## $v " 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md; } > notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Need for Speed Classics $v" --notes-file notes.md out/*
+          # published by hand on GitHub's page (which makes the tag and so starts this), or made here for a pushed tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber out/*
+            gh release edit "$GITHUB_REF_NAME" --latest --title "Need for Speed Classics $v" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Need for Speed Classics $v" --notes-file notes.md out/*
+          fi
 
   # on its own: GitHub's Macs can take long to come free, and this job can be run again later
   release-mac:
