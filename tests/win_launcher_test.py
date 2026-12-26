@@ -62,7 +62,10 @@ try:
             assert app.poll() is None, "the launcher closed"
             try:
                 browser = p.chromium.connect_over_cdp("http://127.0.0.1:9333")
-                break
+                if browser.contexts and browser.contexts[0].pages:
+                    break
+                last = "the web view has no page yet"
+                browser.close()
             except Exception as e:
                 last = e
         else:
