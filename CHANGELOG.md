@@ -3,9 +3,9 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
-## 0.2.0 — not released yet
+## 0.2.1 — 2026-12-26
 
-The first version of this fork. Installed 0.1.2? Open the new app: it finds your games.
+The first public version of this fork (0.2.0 was its test builds). Installed 0.1.2? Open the new app: it finds your games.
 Press Update; your saves and settings stay.
 
 - **The launcher (new, in place of the installer app):** one window for all five games: race, add a copy by dropping it in, rebuild. High

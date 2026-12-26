@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Every push: the Mac installer (a DMG) and the Windows one (a setup program), downloadable from the run's page.
+# Every push: the Mac installer (a DMG) and the Windows one (a setup program), downloadable from the run's page. A tag v<VERSION>:
+# also a release with both, when every job passed. README and the website link to the release's fixed file names.
 # No game files or translated game code are used, built or uploaded here.
 name: Build
 on:
@@ -17,7 +18,7 @@ env:
 jobs:
   mac:
     name: Mac installer
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -125,3 +126,32 @@ jobs:
         with:
           name: windows-launcher-pictures
           path: pictures
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows, windows-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: "*-installer"
+          path: in
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(cat VERSION)"
+          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, VERSION is $v"; exit 1; }
+          mkdir out
+          (cd in/mac-installer && sha256sum -c -- *.sha256)
+          (cd in/windows-installer && sha256sum -c -- *.sha256)
+          cp in/mac-installer/*.dmg out/Need-for-Speed-Classics-Mac.dmg
+          cp in/windows-installer/*-setup.exe out/Need-for-Speed-Classics-Windows-Setup.exe
+          (cd out && sha256sum -- * > SHA256SUMS.txt)
+          { cat docs/release-notes-top.md; echo; awk -v v="## $v " 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md; } > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Need for Speed Classics $v" --notes-file notes.md out/*

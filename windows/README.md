@@ -15,7 +15,7 @@ The same games and the same runtime as on the Mac, for 64-bit Windows 10 (1903) 
 
 Measured on two cores (2026-12-25), from a game folder: NFS SE 80 s, NFS II SE 61 s, NFS III 184 s, High Stakes 139 s,
 Porsche Unleashed 137 s. All five start under Wine; NFS SE was also raced, and built with the kit's Windows compiler.
-Not verified: a real Windows PC with a game, a file dropped on the window, a controller.
+Built and raced on a real Windows PC on 2026-12-26. Not verified: other PCs and graphics cards.
 
 ## By hand
 

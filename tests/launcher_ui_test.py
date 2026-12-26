@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto(U); ev=lambda e: pg.evaluate("e=>nfs.event(e)",e)
     def shot(t):
         global n; n+=1; pg.wait_for_timeout(420); pg.screenshot(path=out%n); print(n,t)
-    S=lambda **k: {'type':'state','version':'0.2.0','tools':True,'selected':'nfs3','games':{g:{'installed':g in('nfs1','nfs2','nfs3'),'running':False,'played':1798200000 if g=='nfs3' else 0} for g in('nfs1','nfs2','nfs3','nfs4','nfs5')},**k}
+    S=lambda **k: {'type':'state','version':'0.2.1','tools':True,'selected':'nfs3','games':{g:{'installed':g in('nfs1','nfs2','nfs3'),'running':False,'played':1798200000 if g=='nfs3' else 0} for g in('nfs1','nfs2','nfs3','nfs4','nfs5')},**k}
     ev(S()); shot('library')
     pg.keyboard.press('ArrowRight'); shot('high stakes, not installed')
     pg.click('#race'); shot('needs')
