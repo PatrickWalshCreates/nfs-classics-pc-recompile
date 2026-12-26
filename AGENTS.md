@@ -39,7 +39,7 @@ MoltenVK, SDL3). The player supplies their own disc image or installed folder; t
 - Dev DMG for this Mac: `NFSPC_DEV_DMG=1 NFSPC_BUILD_DIR=build-dmg tools/make_dmg.sh`.
 - The DMG holds no game code: `tests/dmg_no_game_code.sh <dmg> [game folder ...]` (`make_dmg.sh` runs it).
 - Unit tests: `python3 tests/import_disc_test.py`,
-  `tests/platform_names_test.py`, `tests/x87_difftest.py` (needs capstone and unicorn).
+  `tests/mac_compile_test.py <zig>` (after any change in `games/*/*.c`), `tests/platform_names_test.py`, `tests/x87_difftest.py` (needs capstone and unicorn).
 - Before a push: `tools/publish_check.sh`.
 - Installer environment: `NFSPC_IMPORT_ISO`, `NFSPC_INSTALL_DIR`, `NFSPC_REBUILD`, `NFSPC_NO_UI`, `NFSPC_BUILD_JOBS`.
 

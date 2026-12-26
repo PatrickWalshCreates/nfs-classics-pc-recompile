@@ -61,6 +61,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools ninja-build cmake nsis
       - name: Installer
         run: tools/make_win_setup.sh
+      - name: The games' own files, compiled for a Mac
+        run: python3 tests/mac_compile_test.py build/win/deps/ziglang/zig
       - uses: actions/upload-artifact@v7
         with:
           name: windows-installer

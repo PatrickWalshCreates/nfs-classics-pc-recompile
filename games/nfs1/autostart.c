@@ -12,6 +12,7 @@
  * 0 first...). A neutral the player chose (shifted down out of drive) stays, so reverse can be reached with the gas down.
  * The game takes shifts from 3 s of race time on (0x438c84): at the start this comes no earlier than
  * the player could shift. */
+#include <stdlib.h>
 #include "../../runtime/win32/win32.h"
 #include "overlay_options.h"
 
