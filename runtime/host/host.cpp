@@ -66,6 +66,19 @@
 #include "host_vk.h"
 #include "overlay.h"
 
+// The menu's words for this system. The Windows key is Windows' own, so Cmd shortcuts are named on the Mac only.
+#ifdef _WIN32
+#define FILE_MANAGER "File Explorer"
+#define CMD_F ""
+#define CMD_F_KEYS ""
+#define CMD_COMMA ""
+#else
+#define FILE_MANAGER "Finder"
+#define CMD_F "Cmd+F or "
+#define CMD_F_KEYS "Cmd+F  /  "
+#define CMD_COMMA "Cmd+,  /  "
+#endif
+
 #ifndef _WIN32
 extern char **environ;
 #endif
@@ -378,7 +391,7 @@ namespace
                 if (o.page && !strcmp(o.page, page))
                     t.push_back(o);
         };
-        t.push_back(Row("Display", "Display", "A window, or the whole screen. Cmd+F or Alt+Enter switches it for this run.",
+        t.push_back(Row("Display", "Display", "A window, or the whole screen. " CMD_F "Alt+Enter switches it for this run.",
                         "The window: at once.", kDisplay, 2, 0, "fullscreen", k01, ApplyDisplay));
         t.push_back(Row("Display", "Aspect Ratio", "How the game's picture fills the window. Keep Shape shows it at its own shape (4:3, or 16:9 when the game draws 16:9) with bars at the sides or top; Stretch fills the whole window and distorts it; Integer Scale shows it at a whole-number multiple of its size.",
                         "The picture: at once.", kAspect, 3, 0, "aspect", kAspectV, ApplyAspect));
@@ -453,8 +466,8 @@ namespace
             ControlRows(t, g_controls, g_controls_n);
         else
             ControlRows(t, nfs1_rows, (int)(sizeof nfs1_rows / sizeof nfs1_rows[0]));
-        Info(t, "Full Screen", "Cmd+F  /  Alt+Enter", "Switches window and full screen for this run.");
-        Info(t, "Settings", "F1  /  Cmd+,  /  Back + Start", "Opens and closes this menu. The game sees no input while it is open.");
+        Info(t, "Full Screen", CMD_F_KEYS "Alt+Enter", "Switches window and full screen for this run.");
+        Info(t, "Settings", "F1  /  " CMD_COMMA "Back + Start", "Opens and closes this menu. The game sees no input while it is open.");
         user_rows("Controls");
 
         for (const OverlayOption &o : g_user) {
@@ -466,12 +479,12 @@ namespace
         }
 
         OverlayOption saves = {};
-        saves.page = "About"; saves.label = "Saves"; saves.help = "The game's saved files and its configuration (save/), in Finder: to back them up.";
-        saves.where = "Opens a Finder window."; saves.action = OpenSaves; saves.action_label = "Open";
+        saves.page = "About"; saves.label = "Saves"; saves.help = "The game's saved files and its configuration (save/), in " FILE_MANAGER ": to back them up.";
+        saves.where = "Opens a " FILE_MANAGER " window."; saves.action = OpenSaves; saves.action_label = "Open";
         t.push_back(saves);
         OverlayOption logs = {};
-        logs.page = "About"; logs.label = "Logs"; logs.help = "The game's log, in Finder (for a bug report).";
-        logs.where = "Opens a Finder window."; logs.action = OpenLogs; logs.action_label = "Open";
+        logs.page = "About"; logs.label = "Logs"; logs.help = "The game's log, in " FILE_MANAGER " (for a bug report).";
+        logs.where = "Opens a " FILE_MANAGER " window."; logs.action = OpenLogs; logs.action_label = "Open";
         t.push_back(logs);
     }
 
@@ -1576,10 +1589,17 @@ const char *const *overlay_game_about(void)
     static std::vector<const char *> lines;
     if (lines.empty()) {
         static const char *const own[] = {
+            "Built on the original idea and work of sanyokkua (Oleksandr Kostenko), inspired by my father, with guidance",
+            "from a very helpful AI. By PatrickWalshCreates.",
             "Free software under the GPL-3.0-or-later, with no warranty. See NOTICE for the projects it is built on.",
-            "Unofficial fan project. Your own copy of the game, built on your Mac.",
+            "Unofficial fan project. Your own copy of the game, built on your computer.",
         };
-        static std::string head = g_title + " for Mac v" NFSPC_PORT_VERSION " (" NFSPC_PORT_COMMIT "), built " __DATE__ ", macOS arm64";
+        static std::string head = g_title + " v" NFSPC_PORT_VERSION " (" NFSPC_PORT_COMMIT "), built " __DATE__
+#ifdef _WIN32
+            ", for modern Windows (64-bit)";
+#else
+            ", for Apple Silicon Macs";
+#endif
         lines.push_back(head.c_str());
         for (const char *l : own)
             lines.push_back(l);

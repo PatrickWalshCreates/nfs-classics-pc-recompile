@@ -136,10 +136,12 @@ void nfs2_render_setup(void);   /* render.c */
 void nfs2_fps60_setup(void);    /* fps60.c: 60 / 120 fps races */
 void nfs2_switches_setup(void); /* switches.c: the game's F-keys as overlay rows */
 
+void nfs2_cheats_setup(void); /* cheats.c: the Cheats page */
 void game_setup(void) {
     nfs2_render_setup();
     nfs2_fps60_setup();
     nfs2_switches_setup();
+    nfs2_cheats_setup();
     glide_pace = 1;             /* menus and the pause at most 60 a second, as on a Voodoo (simtest.c: off in races) */
     if (win32_load_module("EACSND.DLL", 0x10800000u, x86_functions_eacsnd, x86_function_count_eacsnd))
         x86_log("[nfs2] EACSND.DLL missing: no sound\n");

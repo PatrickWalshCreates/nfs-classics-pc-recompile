@@ -661,3 +661,12 @@ check and a missing EA.TGV stops it, so skipping needs a code hook on the movie 
   the manual gearbox is left alone; Original waits for the player's shift; the crash reset's values written into the car,
   once and for 1.5 s; a replay of such a race gives the same speeds and revs at the same times.
 - Not checked: a real crash, the gas on a pad.
+
+## The Cheats page (2026-12-26)
+
+The game counts tournaments won at 0x52ad40 (saved in config.dat). One win opens the Warrior (0x4c5cc4; car 11, reached with
+the arrows on the player's car in Control Central, 0x4356c3) and Lost Vegas (0x4baf18); two open the extra modes (0x4baf10). The page writes the count and
+the flags, as 0x432e48 does (`games/nfs1/cheats.c`).
+
+Checked 2026-12-26 (Windows build under Wine): Lost Vegas in the track list, the Warrior chosen and raced to 145 mph on City, Rally
+and Mirror offered. Not checked: Lost Vegas raced; the unlocks after a restart.

@@ -21,3 +21,4 @@
 0x004e7470   # set a music/sound stream's volume with a fade: the menu music's stop fades faster (loading.c)
 0x0049bfc0   # move the menus' pointer to a button: not while the mouse is in use (pointer.c)
 0x00435310   # read the menus' mouse pointer: it follows the real mouse (pointer.c)
+0x0044a6b0   # a turn of the menus' loop: the Cheats page types its codes here (cheats.c)

@@ -17,10 +17,15 @@ Options, then Rebuild, for each; your saves and settings stay.
 - **The Need for Speed SE and II SE, mouse:** the same one pointer; it stays in place when a click opens a new screen.
 - **The Need for Speed SE, automatic gearbox:** press the gas and the car drives off, at the start and after a crash. In 1996 it
   sat in neutral until you shifted up once; that is still there: F1, Race, "Automatic drives off": Original.
+- **Cheats page (F1, Cheats), every game:** unlock every car and track, or in High Stakes every tour of your career; money for
+  High Stakes and Porsche Unleashed careers; and NFS II SE's, NFS III's and High Stakes' own fun codes. Nothing changes until you
+  choose a row. In Porsche Unleashed, All Cars and All Tracks are switches and leave your save alone; in the other games an
+  unlock is the game's own and it saves it.
 - **High Stakes, mouse:** the same one pointer, also in the 16:9 pause menu.
 - **Porsche Unleashed, mouse:** at 16:10 and 16:9 the menus' pointer is where the mouse is; it was off towards the sides.
 - **Porsche Unleashed, another copy:** a folder with the CD's files and Verok's patch 1.06 (`nfs5.exe`) works.
 - **Disc images:** .mdf images (raw sectors with subchannel data) are read; until now they had to be converted first.
+- **Settings menu on Windows:** it names Windows' keys and File Explorer, not the Mac's.
 - Building a game needs far less memory.
 - **Modern Windows (64-bit Windows 10 and 11), new:** the same launcher, with a setup program. It builds each game on the
   PC from the player's own disc, with everything it needs inside; no administrator rights. Tested under Wine, not yet on a

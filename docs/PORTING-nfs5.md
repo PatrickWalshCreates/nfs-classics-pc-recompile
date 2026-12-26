@@ -427,3 +427,12 @@ choppy with broken sound; the pad did nothing in a race's pause menu. Review of 
   the screen's refresh is not fixed.
 - Section 5's step length (32 a second, 31 ms) predates the 64 a second measured in section 8; the 60/120 modes were
   not re-checked against it.
+
+## The Cheats page (2026-12-26)
+
+All Cars sets the game's own flag (0x691a04) as the car lists are made (0x4f3e40); All Tracks opens the tracks of type 3 while the
+track lists are made (0x4fbc10). Both are the port's settings, the save is not touched. Evolution Money adds to 0x691d90, as the
+game's own cash code does (`games/nfs5/cheats.c`).
+
+Checked 2026-12-26 (Windows build under Wine), a new player in a quick race: 15 cars became 84 and 4 tracks 14; $11,000 became
+$61,000 on the Evolution screen. Not checked: a race with an unlocked car or track.

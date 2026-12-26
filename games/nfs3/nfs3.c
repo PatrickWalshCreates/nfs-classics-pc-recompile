@@ -102,10 +102,12 @@ void nfs3_render_setup(void);   /* render.c */
 void nfs3_fps60_setup(void);    /* fps60.c: 60 / 120 fps races */
 void nfs3_loading_setup(void);  /* loading.c: Fast loading */
 
+void nfs3_cheats_setup(void); /* cheats.c: the Cheats page */
 void game_setup(void) {
     nfs3_render_setup();
     nfs3_fps60_setup();
     nfs3_loading_setup();
+    nfs3_cheats_setup();
     static const char *const intro[] = { "TITLEAV.MAD", NULL }; win32_skip_intro_movies(intro);
     if (win32_load_module(EACSND_FILE, 0x10800000u, x86_functions_eacsnd, x86_function_count_eacsnd))
         x86_log("[nfs3] EACSND.DLL missing: no sound\n");

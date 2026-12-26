@@ -72,9 +72,11 @@ static int menus_shown(void) {
 void nfs5_render_setup(void);   /* render.c */
 void nfs5_fps60_setup(void);    /* fps60.c: 60 / 120 fps races */
 
+void nfs5_cheats_setup(void); /* cheats.c: the Cheats page */
 void game_setup(void) {
     nfs5_render_setup();
     nfs5_fps60_setup();
+    nfs5_cheats_setup();
     dinput_joy_profile = pad_profile;
     dsound_fill_interval_ms = sound_fill_interval_ms;
     host_pad_pointer(menus_shown);

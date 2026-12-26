@@ -34,6 +34,7 @@ Work in progress towards version 0.2.0, on the
 | **Modern Windows (10 and 11):** all five games run as native 64-bit programs ([how to build it](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/windows/README.md)) | Early: tested under Wine only, not yet on a real Windows PC; no download |
 | **One pointer** in the other four games' menus too | Done |
 | **Porsche Unleashed** with Verok's patch 1.06 | Done |
+| **Cheats page** in every game's settings menu (F1): all cars, all tracks, career money, the games' own fun codes | Done, in the next installer |
 | **New launcher for Mac:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done, in the next installer |
 | **The same launcher for modern Windows** | In progress |
 | **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
@@ -201,7 +202,12 @@ Every row was proven in a race of that game: [NFS SE](docs/settings-audit.md), [
 | Controls | Vibration | Off, On | the pad's rumble when the game asks for force feedback |
 | Controls | Reset Controls | Reset button | every pad control, the sticks and the keys back to the default layout |
 | Controls | Full Screen, Settings | information | the keys that switch full screen and open this menu |
-| About | Saves, Logs | Open buttons | the game's `save/` folder and its log, in Finder |
+| Cheats | Unlock All Cars and Tracks, Unlock The Extra Modes | Unlock buttons | NFS SE: the Warrior, Lost Vegas, and the Rally and Mirror versions of the tracks |
+| Cheats | Cars, tracks and tours | Unlock buttons | NFS II SE, NFS III and High Stakes: the games' own cheat codes, one row each; the fun ones (heavier traffic, odd gravity and so on) are rows of their own |
+| Cheats | Add $5,000,000 | button | High Stakes: for the career you have open |
+| Cheats | All Cars, All Tracks | Off, On | Porsche Unleashed: every car and track outside Evolution; your save is not changed |
+| Cheats | Evolution Money | button | Porsche Unleashed: 50,000 more for the Evolution you have open |
+| About | Saves, Logs | Open buttons | the game's `save/` folder and its log, in Finder (File Explorer on Windows) |
 
 ### Saving and quitting
 

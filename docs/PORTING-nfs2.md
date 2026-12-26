@@ -522,3 +522,11 @@ horizon hud mirror music sfx brightness), `NFSPC_SKIP_INTRO=1`, `NFSPC_TEST_MOVI
   0x420620, the limits and the place are the six ints at 0x4e6700, a menu item's own place comes through 0x4208b0.
 - Checked with the Windows engine under Wine: main menu, a race at 16:9 (the start lights are in the middle). The pause
   menu has no pointer of its own.
+
+## The Cheats page (2026-12-26)
+
+The page types the game's own codes into its typed-letter function (0x404e34) on the game's thread (`runtime/win32/cheats.h`,
+`games/nfs2/cheats.c`).
+
+Checked 2026-12-26 (Windows build under Wine): every code set its flag; the FZR 2000 was chosen; one race was driven as the
+dinosaur. Not checked: the unlocks after a restart.

@@ -65,10 +65,12 @@ extern const unsigned x86_function_count_eacsnd, x86_function_count_voodoo2;
 void nfs4_render_setup(void);   /* render.c */
 void nfs4_fps60_setup(void);    /* fps60.c: 60 / 120 fps races */
 
+void nfs4_cheats_setup(void); /* cheats.c: the Cheats page */
 void game_setup(void) {
     nfs4_render_setup();
     static const char *const intro[] = { "EATUMBLE.MAD", "NFSTITLE.MAD", NULL }; win32_skip_intro_movies(intro);
     nfs4_fps60_setup();
+    nfs4_cheats_setup();
     if (win32_load_module("EACSND.DLL", 0x10800000u, x86_functions_eacsnd, x86_function_count_eacsnd))
         x86_log("[nfs4] EACSND.DLL missing: no sound\n");
     if (win32_load_module(VOODOO2A_FILE, 0x10a00000u, x86_functions_voodoo2, x86_function_count_voodoo2))

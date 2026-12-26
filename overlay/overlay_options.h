@@ -47,6 +47,7 @@ typedef struct OverlayOption {
     void (*set)(int choice);
     void (*action)(void);           /* an action row: no choices */
     const char *action_label;       /* its value column, e.g. "Open" */
+    const char *(*action_text)(void);       /* or this, asked for every picture: a value column that changes */
 } OverlayOption;
 
 /* The game's table, in menu order (pages appear in the order they first do). */

@@ -29,3 +29,5 @@ seed 0x4499e0
 0x0053b770   # mouse move and button-up messages: the same (pointer.c)
 0x0053a970   # the game places the pointer: back to the picture's scale (pointer.c)
 0x005372a0   # the mouse's state is read: the game draws its own pointer (pointer.c)
+0x004f3e40   # the car lists are made: All Cars (cheats.c)
+0x004fbc10   # the track lists are made: All Tracks (cheats.c)

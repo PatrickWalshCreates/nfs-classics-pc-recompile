@@ -382,7 +382,11 @@ namespace
         // Title and shortcut
         Text(dl, ImVec2(p0.x + pad, p0.y + 18 * s), fs * 1.55f, kAccent, "Settings");
         {
+#ifdef _WIN32
+            const char *hint = "F1 / Back + Start";
+#else
             const char *hint = "F1 or Cmd+, / Back + Start";
+#endif
             ImVec2 ts = TextSize(fs * 0.9f, hint);
             Text(dl, ImVec2(p1.x - pad - ts.x, p0.y + 30 * s), fs * 0.9f, kDim, hint);
         }
@@ -449,7 +453,7 @@ namespace
             float cy = (a.y + b.y) * 0.5f;
             Text(dl, ImVec2(a.x + 16 * s, cy - fs * 0.5f), fs, kText, p.o->label);
             if (p.o->action) {
-                const char *v = p.o->action_label ? p.o->action_label : "Open";
+                const char *v = p.o->action_text ? p.o->action_text() : p.o->action_label ? p.o->action_label : "Open";
                 ImVec2 ts = TextSize(fs, v);
                 ImVec2 va((vx0 + vx1 - ts.x) * 0.5f, cy - fs * 0.5f);
                 bool vh;

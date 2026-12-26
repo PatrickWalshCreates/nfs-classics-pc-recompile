@@ -18,3 +18,4 @@
 0x0051a530   # the video mode search: Triple Buffer kept off (render.c)
 0x0046d730   # read the mouse: the menus' pointer is where the real one is (pointer.c)
 0x0046d630   # place the pointer: a menu item's own place waits while the mouse is in use (pointer.c)
+0x00491990   # a turn of the menus' loop: the Cheats page types its codes here (cheats.c)

@@ -369,3 +369,12 @@ rectangles, 3D part, HUD), `NFSPC_GLIDE_CALLERS=<frame>` with `NFSPC_GLIDE_CODE=
   limits and the place are the six ints at 0x689500, a menu item's own place comes through 0x46d630 (from 0x4ec710).
 - Checked with the Windows engine under Wine: main menu, race type, name box, single race, the pause menu at 16:9. The
   starting lights are in the middle at 16:9 without a change.
+
+## The Cheats page (2026-12-26)
+
+The page types the game's own codes (0x49ff10) from the menus' loop (0x491990) and sets the game's own switch for them
+(0x7c4808) only while it types (`runtime/win32/cheats.h`, `games/nfs4/cheats.c`). The career's tour list is made when the career is
+loaded, so the tours show after loading it again.
+
+Checked 2026-12-26 (Windows build under Wine): every car and track flag; $25,000 became $5,025,000; every tour listed after loading
+the career again. Not checked: races with the fun codes.

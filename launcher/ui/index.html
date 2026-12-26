@@ -345,7 +345,7 @@ function tools() {
 function sheet(head, text, list, end) {
   st.from = document.activeElement;
   const row = ([t, d, f]) => el("button", { onclick: () => { $("sheet").hidden = true; f(); } }, t, el("small", d));
-  $("sheet").replaceChildren(el("div.in", { role: "dialog", "aria-modal": "true", "aria-label": head }, el("h2.big", head), el("p", text), el("div.list", ...list.map(row)), end && el("p", end),
+  $("sheet").replaceChildren(el("div.in", { role: "dialog", "aria-modal": "true", "aria-label": head }, el("h2.big", head), el("p", text), el("div.list", ...list.map(row)), ...[].concat(end || []).map((t) => el("p", t)),
     el("button.end", { onclick: closeSheet }, "Close")));
   $("sheet").hidden = false;
   $("sheet").querySelector("button").focus({ focusVisible: false });
@@ -365,7 +365,8 @@ function about() {
     ["The original project", "The recompilation this is built on, by sanyokkua.", () => send({ cmd: "open", url: "https://github.com/sanyokkua/nfs-classics-pc-recompile" })],
     ["Licences", (WIN ? "SDL, Zig and Clang, Python, Capstone" : "SDL, MoltenVK, Capstone") + ", Dear ImGui, Archivo and others.", () => send({ cmd: "reveal", what: "licenses" })],
     ["Build log", "What happened in the last build.", () => send({ cmd: "reveal", what: "log" })]],
-    "Need for Speed belongs to Electronic Arts, which has nothing to do with this project.");
+    ["Built on the original idea and work of sanyokkua, inspired by my father, with guidance from a very helpful AI. By PatrickWalshCreates.",
+     "Need for Speed belongs to Electronic Arts, which has nothing to do with this project."]);
 }
 
 /* ---- from the window */
