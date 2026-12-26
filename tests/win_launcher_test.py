@@ -10,7 +10,6 @@ import sys
 import tempfile
 import time
 
-from playwright.sync_api import sync_playwright
 from PIL import ImageGrab
 
 here, out = sys.argv[1], sys.argv[2]
@@ -18,7 +17,10 @@ os.makedirs(out, exist_ok=True)
 root = tempfile.mkdtemp()
 empty = os.path.join(root, "a folder, not a game")
 os.makedirs(empty)
-env = dict(os.environ, NFSPC_ROOT=os.path.join(root, "data"), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333")
+plain = "--plain" in sys.argv                   # as a player opens it: nothing attached, the picture alone is looked at
+env = dict(os.environ, NFSPC_ROOT=os.path.join(root, "data"))
+if not plain:
+    env.update(WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333")
 app = subprocess.Popen([os.path.join(here, "Need for Speed Classics.exe")], env=env)
 
 
@@ -55,6 +57,25 @@ def report():
                     "[Math]::Min(700, $_.CommandLine.Length)) }"])
 
 
+if plain:
+    try:
+        for n in range(60):
+            time.sleep(1)
+            assert app.poll() is None, "the launcher closed"
+            shot = ImageGrab.grab().convert("RGB")
+            yellow = sum(c for c, (red, g, b) in shot.getcolors(1 << 24) if red > 240 and 195 < g < 225 and b < 60)
+            if yellow > 3000:                   # its yellow button: the page is drawn and its script has run
+                break
+        shot.save(os.path.join(out, "plain.png"))
+        if yellow <= 3000:
+            report()
+            sys.exit("FAIL: the window has no page after 60 s (%d yellow pixels)" % yellow)
+        print("opened as a player does: the page is there after %d s (%d yellow pixels)" % (n + 1, yellow))
+    finally:
+        app.kill()
+    sys.exit(0)
+
+from playwright.sync_api import sync_playwright
 try:
     with sync_playwright() as p:
         for _ in range(60):
@@ -75,7 +96,13 @@ try:
         page = browser.contexts[0].pages[0]
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.wait_for_function("document.getElementById('title').textContent.length > 0")
+        try:
+            page.wait_for_function("(document.getElementById('title') || {}).textContent")
+        except Exception:
+            print("pages:", [(q.url, q.evaluate("document.readyState")) for c in browser.contexts for q in c.pages])
+            ImageGrab.grab().save(os.path.join(out, "failed.png"))
+            report()
+            raise
         assert page.evaluate("WIN && PC === 'PC'")
         assert page.evaluate("st.version") == open(os.path.join(here, "kit", "VERSION")).read().strip()
         assert page.evaluate("Object.keys(st.games).length") == 5
