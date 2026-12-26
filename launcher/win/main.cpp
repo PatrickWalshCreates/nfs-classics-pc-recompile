@@ -121,6 +121,19 @@ static W setting(const wchar_t *section, const W &key) {
 }
 static void set(const wchar_t *section, const W &key, const W &v) { WritePrivateProfileStringW(section, key.c_str(), v.c_str(), ini().c_str()); }
 
+/* logs\launcher.log: how the window came up, for when it did not */
+static void note(const char *what, HRESULT hr = S_OK) {
+    HANDLE f = CreateFileW(work(L"logs\\launcher.log").c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    char b[300];
+    DWORD n = (DWORD)snprintf(b, sizeof b, "%04d-%02d-%02d %02d:%02d:%02d %s: %08lx\r\n", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, what,
+                              (unsigned long)hr);
+    WriteFile(f, b, std::min(n, (DWORD)sizeof b - 1), &n, nullptr);
+    CloseHandle(f);
+}
+
 /* ---------------------------------------------------------------- to the page */
 static void send(const W &json) { if (g_view) g_view->PostWebMessageAsJson(json.c_str()); }
 static void failed(const W &text, const W &game) {
@@ -458,6 +471,7 @@ static void message(const W &json) {
     std::map<W, W> m = parse(json);
     W cmd = m[L"cmd"], game = m.count(L"game") && m[L"game"] != L"null" ? m[L"game"] : L"";
     if (cmd == L"ready") {
+        note("page ready");
         take_drops(g_window, 0);
         EnumChildWindows(g_window, take_drops, 0);
         state();
@@ -552,7 +566,8 @@ static W page_url() {                           /* file:///C:/.../ui/index.html,
     }
     return out;
 }
-static HRESULT made(WvController *c) {
+static HRESULT made(HRESULT hr, WvController *c) {
+    note("web view", hr);
     if (!c) { later(no_web_view); return S_OK; }
     c->AddRef();
     g_controller = c;
@@ -586,7 +601,7 @@ static HRESULT made(WvController *c) {
         return S_OK;
     }), &t);
     fit();
-    g_view->Navigate(page_url().c_str());
+    note("navigate", g_view->Navigate(page_url().c_str()));
     c->MoveFocus(0);
     return S_OK;
 }
@@ -606,6 +621,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
     g_root = env(L"NFSPC_ROOT");                /* a test's own folder */
     if (g_root.empty()) g_root = env(L"LOCALAPPDATA") + L"\\Need for Speed Classics PC";
     SHCreateDirectoryExW(nullptr, work(L"logs").c_str(), nullptr);
+    DeleteFileW(work(L"logs\\launcher.log").c_str());
     for (const wchar_t *g : kIds) {
         W t = parse(wide(slurp(kit((W(L"games\\") + g + L"\\game.json").c_str()))))[L"title"];
         t.erase(std::remove_if(t.begin(), t.end(), [](wchar_t c) { return wcschr(L"<>:\"/\\|?*", c) != nullptr; }), t.end());
@@ -640,10 +656,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
 
     HMODULE loader = LoadLibraryW((g_here + L"\\WebView2Loader.dll").c_str());
     WvCreate create = loader ? (WvCreate)(void *)GetProcAddress(loader, "CreateCoreWebView2EnvironmentWithOptions") : nullptr;
-    HRESULT hr = create ? create(nullptr, work(L"WebView2").c_str(), nullptr, wv_handler(kOnEnvironment, [](void *, void *e) -> HRESULT {
+    HRESULT hr = create ? create(nullptr, work(L"WebView2").c_str(), nullptr, wv_handler(kOnEnvironment, [](void *hr, void *e) -> HRESULT {
+        note("environment", (HRESULT)(LONG_PTR)hr);
         if (!e) { later(no_web_view); return S_OK; }
-        return ((WvEnvironment *)e)->CreateCoreWebView2Controller(g_window, wv_handler(kOnController, [](void *, void *c) -> HRESULT { return made((WvController *)c); }));
+        return ((WvEnvironment *)e)->CreateCoreWebView2Controller(g_window, wv_handler(kOnController, [](void *hr, void *c) -> HRESULT { return made((HRESULT)(LONG_PTR)hr, (WvController *)c); }));
     })) : E_FAIL;
+    note(loader ? "started" : "no WebView2Loader.dll", hr);
     if (FAILED(hr)) later(no_web_view);
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {
