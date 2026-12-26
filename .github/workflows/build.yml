@@ -114,6 +114,12 @@ jobs:
           Set-ItemProperty $k "Need for Speed Classics.exe" "--remote-debugging-port=9333"
           python tests\win_launcher_test.py "$env:APP" pictures
           if ($LASTEXITCODE) { throw "failed" }
+      - name: The setup program, clicked through, and its desktop icon
+        shell: pwsh
+        run: |
+          $s = Get-ChildItem setup -Recurse -Filter *-setup.exe | Select-Object -First 1
+          python tests\win_setup_test.py $s.FullName pictures
+          if ($LASTEXITCODE) { throw "failed" }
       - uses: actions/upload-artifact@v7
         if: always()
         with:

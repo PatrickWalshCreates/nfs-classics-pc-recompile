@@ -30,8 +30,8 @@ Press Update; your saves and settings stay.
 - **Settings menu on Windows:** it names Windows' keys and File Explorer, not the Mac's.
 - Building a game needs far less memory.
 - **Modern Windows (64-bit Windows 10 and 11), new:** the same launcher, with a setup program. It builds each game on the
-  PC from the player's own disc, with everything it needs inside; no administrator rights. Tested under Wine, not yet on a
-  real PC with a game.
+  PC from the player's own disc, with everything it needs inside; no administrator rights. First games built and
+  raced on a real PC on 2026-12-26. The setup program puts an icon on the desktop, unless you untick it.
 
 ## 0.1.2 — 2026-12-10
 
