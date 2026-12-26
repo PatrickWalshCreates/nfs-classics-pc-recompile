@@ -27,6 +27,7 @@ MoltenVK, SDL3). The player supplies their own disc image or installed folder; t
   `render.c`, `nfsN.c`, `simtest.c`).
 - `overlay/` settings menu (Dear ImGui). `installer/`, `mac/` the installer app and its import/build/app scripts.
 - `tools/` kit, DMG, publish check. `tests/` tests. `docs/` porting logs, research, settings audits.
+- `site/` the website, on `main` only; `.github/workflows/site.yml` puts it on GitHub Pages.
 
 ## Build, test, DMG
 

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Need for Speed Classics</title>
+<meta name="claude:search" content="Website of a free fan project that runs five classic PC racing games (1996 to 2000) as native apps on Apple Silicon Macs and modern Windows PCs, built from your own discs. Pick a game to fill the screen with its race, then read what was improved, the cheats menu, how building works and what is ready. Dark, full-bleed screenshots with yellow buttons.">
+<meta name="description" content="Five Need for Speed PC games from 1996 to 2000, built from your own discs into real apps for Apple Silicon Macs and modern Windows PCs.">
+<meta property="og:title" content="Need for Speed Classics">
+<meta property="og:description" content="Five Need for Speed PC games from 1996 to 2000, built from your own discs into real apps for Apple Silicon Macs and modern Windows PCs.">
+<meta property="og:url" content="https://patrickwalshcreates.github.io/nfs-classics-pc-recompile/">
+<meta property="og:image" content="https://patrickwalshcreates.github.io/nfs-classics-pc-recompile/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--bg:#0c0e10;--panel:#15181b;--line:#2a2f35;--dim:#c3c9d0;--go:#ffd21f;--ink:#14120a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:#fff;font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+h1,h2,h3{font-weight:800;font-stretch:112%;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}h3{font-size:21px;line-height:1.2}
+p{max-width:64ch}a{color:var(--go);text-underline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+a:focus-visible,input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(56px,8vw,112px)}
+.lead{color:var(--dim);font-size:19px;padding-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border-radius:4px;font-weight:800;font-stretch:108%;font-size:18px;text-decoration:none;background:var(--go);color:var(--ink)}
+.btn:hover{background:#ffde55}.btn.b{background:rgba(12,14,16,.72);color:#fff;border:1px solid #8b939c}.btn.b:hover{background:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:relative;min-height:min(100svh,940px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#pics{position:absolute;inset:0 0 120px}
+#pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%;opacity:0;transition:opacity .4s}
+#pics img.on{opacity:1}
+#top::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(12,14,16,.75) 0,rgba(12,14,16,0) 140px,rgba(12,14,16,0) 46%,rgba(12,14,16,.8) 72%,var(--bg) calc(100% - 122px)),linear-gradient(90deg,rgba(12,14,16,.72),rgba(12,14,16,0) 52%)}
+#top>.in{position:relative;z-index:2;width:100%}
+nav{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:14px}
+nav b{font-weight:700;font-stretch:118%;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+nav div{display:flex;gap:4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:rgba(12,14,16,.72);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{background:var(--line)}
+#head{padding-block:32vh 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+#head h1{font-size:clamp(38px,5vw,64px);line-height:1}
+#head p{font-size:19px;padding-top:14px;max-width:46ch;color:#e3e6ea}
+#head .acts{display:flex;gap:12px;flex:none}
+fieldset{border:0;margin:0;padding:0 0 32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+legend{padding:0 0 14px;font-weight:600;color:var(--dim);font-size:15px}
+fieldset label{cursor:pointer;display:block;position:relative}
+fieldset input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset span{display:block;border-radius:4px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .12s}
+fieldset span img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+label:hover span{outline-color:#8b939c}input:checked+span{outline-color:var(--go)!important}
+fieldset strong{display:block;padding-top:13px;font-size:16px;line-height:1.25}fieldset small{color:var(--dim);font-size:14px}
+@media(max-width:760px){
+ nav a.m{display:none}#head{flex-direction:column;align-items:flex-start;padding-block:30vh 28px}
+ #head .acts{flex-wrap:wrap}fieldset{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;padding:0 4px 28px;margin-inline:-4px}
+ fieldset label{flex:0 0 148px;scroll-snap-align:center;padding-top:6px}legend{padding-bottom:6px}
+}
+</style>
+<header id="top">
+<div id="pics">
+<img src="img/nfs1-chase.webp" alt="" data-g="nfs1" loading="lazy">
+<img src="img/nfs2-chase.webp" alt="" data-g="nfs2" loading="lazy">
+<img src="img/nfs3-chase.webp" alt="A red Corvette leaving the start line in Need for Speed III, in widescreen" data-g="nfs3" class="on">
+<img src="img/nfs4-drive.webp" alt="" data-g="nfs4" loading="lazy">
+<img src="img/nfs5-chase.webp" alt="" data-g="nfs5" loading="lazy">
+</div>
+<div class="in"><nav><b>Need for Speed Classics</b><div><a class="m" href="#better">What's new</a><a class="m" href="#cheats">Cheats</a><a class="m" href="#how">How it works</a><a href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile">GitHub</a></div></nav></div>
+<div class="in">
+<div id="head"><div><h1>The originals, running on today's computers</h1>
+<p id="say">Five Need for Speed PC games from 1996 to 2000, built from your own discs into real apps for Apple Silicon Macs and modern Windows PCs.</p></div>
+<div class="acts"><a class="btn" href="#ready">Can I play it?</a></div></div>
+<fieldset id="games"><legend>Pick a game</legend></fieldset>
+</div>
+</header>
+
+<main>
+<style>
+#better ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px;padding-top:44px}
+#better li{border-top:1px solid var(--line);padding:24px 0 34px}
+#better li p{color:var(--dim);padding-top:8px}
+@media(max-width:900px){#better ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}}
+@media(max-width:600px){#better ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="better" class="band"><div class="in">
+<h2>The same races, with the old annoyances gone</h2>
+<p class="lead">The driving is untouched: the car simulation is the original's. What changed is everything around it.</p>
+<ul>
+<li><h3>Widescreen and sharp</h3><p>16:10 and 16:9 show more of the road, drawn at up to four times the original resolution.</p></li>
+<li><h3>One mouse pointer</h3><p>It sits exactly where your mouse is, in all five games. No second cursor drifting off to the side.</p></li>
+<li><h3>Automatic means automatic</h3><p>In the first game an automatic used to sit in neutral until you shifted once. Now you press the gas and go.</p></li>
+<li><h3>Your controller works</h3><p>Pads are set up from the start, with rumble. Every button and key can be moved.</p></li>
+<li><h3>Settings over the game</h3><p>Press F1 in the middle of a race to change the picture, sound or controls and see it at once.</p></li>
+<li><h3>One launcher for all five</h3><p>Drop in a disc image and it works out which game it is, builds it, and gives you a Race button. When there are fixes, one Update button brings every game up to date.</p></li>
+</ul>
+</div></section>
+
+<style>
+#cheats{background:var(--go);color:var(--ink)}
+#cheats .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center}
+#cheats img{border-radius:10px;width:100%}
+#cheats dl{padding-top:28px}#cheats dl div{border-top:1px solid rgba(20,18,10,.3);padding:13px 0;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px}
+#cheats dt{font-weight:800}
+#cheats .lead{color:var(--ink)}
+@media(max-width:900px){#cheats .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#cheats dl div{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+<section id="cheats" class="band"><div class="in">
+<div><h2>Every car. Every track. No typing codes.</h2>
+<p class="lead">Each game's F1 menu has a Cheats page. Nothing changes until you choose something.</p>
+<dl>
+<div><dt>The Need for Speed</dt><dd>The Warrior, Lost Vegas, and the Rally and Mirror tracks</dd></div>
+<div><dt>II Special Edition</dt><dd>The bonus cars and track, and yes, you can race as a dinosaur</dd></div>
+<div><dt>III Hot Pursuit</dt><dd>El Niño, the pursuit cars and Empire City</dd></div>
+<div><dt>High Stakes</dt><dd>Every car, track and career tour, plus $5,000,000</dd></div>
+<div><dt>Porsche Unleashed</dt><dd>84 cars and 14 tracks in a quick race, where a new player gets 15 and 4</dd></div>
+</dl></div>
+<img src="img/cheats.webp" width="1196" height="878" loading="lazy" alt="The Cheats page over High Stakes, with rows for all cars, all tracks, career tiers, career money, moon gravity and more">
+</div></section>
+
+<style>
+#how ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-top:44px}
+#how li{background:var(--panel);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+#how li>div{padding:24px}#how li p{color:var(--dim);padding-top:8px}
+#how svg,#how li>img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#1d2226}
+#how .note{padding-top:32px;color:var(--dim)}
+@media(max-width:800px){#how ol{grid-template-columns:minmax(0,1fr)}#how svg,#how li>img{aspect-ratio:16/8}}
+</style>
+<section id="how" class="band"><div class="in">
+<h2>Your disc goes in, a new app comes out</h2>
+<ol>
+<li><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#aeb7c0"/><stop offset="1" stop-color="#dfe4e8"/></linearGradient></defs><ellipse cx="172" cy="112" rx="98" ry="98" fill="#0c0e10" opacity=".5"/><circle cx="160" cy="104" r="94" fill="url(#d)"/><path d="M160 104 91 40a94 94 0 0 1 32-22Z" fill="#fff" opacity=".7"/><path d="M160 104 229 168a94 94 0 0 1-32 22Z" fill="#fff" opacity=".55"/><circle cx="160" cy="104" r="36" fill="#ffd21f"/><circle cx="160" cy="104" r="13" fill="#1d2226"/></svg><div><h3>Add your own copy</h3><p>A disc image from the CD you own. High Stakes and Porsche Unleashed also need a free fan patch; the launcher shows you where to get it.</p></div></li>
+<li><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="code"></g><path d="M132 100h44m-15-15 15 15-15 15" fill="none" stroke="#ffd21f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>It gets rebuilt</h3><p>The 1990s program is translated once into code your computer runs directly. No emulator, no Windows 98. On an M1 Pro it takes about 30 seconds to 2 minutes a game.</p></div></li>
+<li><img src="img/nfs2-drive.webp" alt="Need for Speed II SE racing through a town in widescreen" loading="lazy"><div><h3>Race</h3><p>You get a normal app with its own icon. The disc can go back on the shelf, and your saves stay when you rebuild.</p></div></li>
+</ol>
+<p class="note">No game files are included here, in the source or in the installer. That's why you need your own copy.</p>
+</div></section>
+
+<style>
+#ready{background:var(--panel)}
+#ready .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);padding-top:40px}
+#ready .two>div{border-top:3px solid #fff;padding-top:20px}
+#ready h3{font-size:28px}#ready .st{font-weight:700;color:var(--go);padding:6px 0 12px;font-size:18px}
+#ready .two p:last-child{color:var(--dim)}
+#ready .acts{display:flex;flex-wrap:wrap;gap:12px;padding-top:40px}
+@media(max-width:700px){#ready .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ready" class="band"><div class="in">
+<h2>There's no download yet, but it's close</h2>
+<p class="lead">Version 0.2.0 is being tested now. This is where each side stands (December&nbsp;26,&nbsp;2026).</p>
+<div class="two">
+<div><h3>Apple Silicon Mac</h3><p class="st">All five games are playable</p><p>M1 or newer with macOS 15 or newer. Intel Macs aren't supported.</p></div>
+<div><h3>Modern Windows PC</h3><p class="st">Built, waiting for its first real PC</p><p>64-bit Windows 10 or 11. All five games start and race in our tests, which so far run under Wine. This is for today's Windows, not the Windows 95 and 98 the games came out on.</p></div>
+</div>
+<p class="lead">60 and 120 frames a second are in the menu too, marked experimental. Online play isn't supported.</p>
+<div class="acts"><a class="btn" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile">Follow it on GitHub</a><a class="btn b" href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/blob/windows-and-fixes/CHANGELOG.md">Read the full change list</a></div>
+</div></section>
+
+<style>
+#why{position:relative;overflow:hidden}
+#why>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 55%}
+#why::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,14,16,.95) 0,rgba(12,14,16,.86) 45%,rgba(12,14,16,.3))}
+#why .in{position:relative;z-index:2}#why p{font-size:20px;padding-top:18px;max-width:52ch}
+footer{border-top:1px solid var(--line);padding-block:36px;color:var(--dim);font-size:15px}
+footer .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+@media(max-width:700px){footer .in{grid-template-columns:minmax(0,1fr)}#why::before{background:rgba(12,14,16,.86)}}
+</style>
+<section id="why" class="band"><img src="img/nfs4-chase.webp" alt="" loading="lazy"><div class="in">
+<h2>Why bother?</h2>
+<p>These games were my childhood, and my dad still plays High Stakes today. They deserve better than fighting with old Windows.</p>
+<p>This is built on the original idea and work of <a href="https://github.com/sanyokkua/nfs-classics-pc-recompile">sanyokkua</a>, inspired by my father, with guidance from a very helpful AI.</p>
+<p><b>PatrickWalshCreates</b></p>
+</div></section>
+</main>
+<footer><div class="in"><p>Free software under the GNU GPL 3 or later. The code is on <a href="https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile">GitHub</a>, with credits for every project it builds on.</p><p>An unofficial fan project. Need for Speed belongs to Electronic Arts, which has nothing to do with this.</p></div></footer>
+
+<script>
+{
+const games=[
+ ['nfs1','The Need for Speed','1996','Coastal roads, a Diablo and a dashboard you could almost touch. Special Edition, from the PC CD-ROM.'],
+ ['nfs2','II Special Edition','1997','Exotics, prototypes and wild scenery, drawn the way a 3Dfx card drew it.'],
+ ['nfs3','III Hot Pursuit','1998','The one with the cops. The countdown and big messages now sit in the middle of a wide screen, where they belong.'],
+ ['nfs4','High Stakes','1999','Damage, repair bills and a career worth losing sleep over. Your disc plus VEG\u2019s Modern Patch.'],
+ ['nfs5','Porsche Unleashed','2000','Fifty years of Porsche, from the 356 on. Your disc plus Verok\u2019s patch 1.06.']];
+const box=document.getElementById('games'),say=document.getElementById('say'),title=document.querySelector('#head h1');
+box.insertAdjacentHTML('beforeend',games.map(([id,n,y])=>`<label><input type="radio" name="game" id="g-${id}" value="${id}"${id==='nfs3'?' checked':''}><span><img src="img/${id}-chase.webp" alt=""></span><strong>${n}</strong><small>${y}</small></label>`).join(''));
+box.addEventListener('change',e=>{
+ const g=games.find(x=>x[0]===e.target.value);
+ title.textContent=g[1];say.textContent=g[3];
+ for(const i of document.querySelectorAll('#pics img')){i.loading='eager';i.classList.toggle('on',i.dataset.g===g[0])}
+});
+const w=[70,44,88,58,30,76,52,84],row=(x,c,k)=>w.map((v,i)=>`<rect x="${x}" y="${22+i*21}" width="${k(v)}" height="9" rx="2" fill="${c}"/>`).join('');
+document.getElementById('code').innerHTML=row(24,'#66707a',v=>v)+row(204,'#fff',v=>92-v*.35);
+}
+</script>
+</body>
+</html>

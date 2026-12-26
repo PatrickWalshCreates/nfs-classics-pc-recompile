@@ -12,6 +12,7 @@ here and a row to `THIRD_PARTY_NOTICES.md`; when one is removed, remove both.
 | `Zlib-SDL3.txt` | SDL3 | window, input, sound (`libSDL3.0.dylib` in the app) |
 | `Apache-2.0-MoltenVK.txt` | MoltenVK by the Khronos Group | Vulkan on Metal (`libMoltenVK.dylib` in the app) |
 | `BSD-3-Clause-Capstone.txt` | Capstone by Nguyen Anh Quynh | the lifter's x86 decoder (kit) |
+| `OFL-Archivo.txt` | Archivo by the Archivo Project Authors (SIL Open Font License 1.1) | the website's font (`site/archivo.woff2`) |
 | `MIT-NFSU2Deadware.txt` | NFSU2Deadware by LeoDeadware | the installer model: kit builder, disc import, build and icon scripts |
 
 No part of the kit is LGPL, so no source archive is published next to the DMG.
