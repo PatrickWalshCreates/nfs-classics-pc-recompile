@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Every push: the Mac installer (a DMG) and the Windows one (a setup program), downloadable from the run's page.
+# Every push: the Mac installer (a DMG) and the Windows one (a setup program), downloadable from the run's page. A tag v<VERSION>:
+# also a release with both, when every job passed. README and the website link to the release's fixed file names.
 # No game files or translated game code are used, built or uploaded here.
 name: Build
 on:
@@ -17,7 +18,7 @@ env:
 jobs:
   mac:
     name: Mac installer
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -108,14 +109,77 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install -q playwright pillow
+          python tests\win_launcher_test.py "$env:APP" pictures --plain
+          if ($LASTEXITCODE) { throw "failed" }
           # the runner is an administrator: WebView2 then takes its debugging port from here only
           $k = "HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
           New-Item -Force $k | Out-Null
           Set-ItemProperty $k "Need for Speed Classics.exe" "--remote-debugging-port=9333"
           python tests\win_launcher_test.py "$env:APP" pictures
           if ($LASTEXITCODE) { throw "failed" }
+      - name: The setup program, clicked through, and its desktop icon
+        shell: pwsh
+        run: |
+          $s = Get-ChildItem setup -Recurse -Filter *-setup.exe | Select-Object -First 1
+          python tests\win_setup_test.py $s.FullName pictures
+          if ($LASTEXITCODE) { throw "failed" }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-launcher-pictures
           path: pictures
+
+  release:
+    name: Release, Windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, windows-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-installer
+          path: in
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(cat VERSION)"
+          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, VERSION is $v"; exit 1; }
+          (cd in && sha256sum -c -- *.sha256)
+          f=Need-for-Speed-Classics-Windows-Setup.exe
+          mkdir out && cp in/*-setup.exe "out/$f" && (cd out && sha256sum "$f" > "$f.sha256")
+          { cat docs/release-notes-top.md; echo; awk -v v="## $v " 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md; } > notes.md
+          # published by hand on GitHub's page (which makes the tag and so starts this), or made here for a pushed tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber out/*
+            gh release edit "$GITHUB_REF_NAME" --latest --title "Need for Speed Classics $v" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Need for Speed Classics $v" --notes-file notes.md out/*
+          fi
+
+  # on its own: GitHub's Macs can take long to come free, and this job can be run again later
+  release-mac:
+    name: Release, Mac
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: mac-installer
+          path: in
+      - name: Add the Mac installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd in && sha256sum -c -- *.sha256)
+          f=Need-for-Speed-Classics-Mac.dmg
+          mkdir out && cp in/*.dmg "out/$f" && (cd out && sha256sum "$f" > "$f.sha256")
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber out/*

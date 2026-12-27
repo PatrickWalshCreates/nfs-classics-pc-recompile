@@ -29,6 +29,11 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !define MUI_WELCOMEPAGE_TEXT "This puts the launcher on your PC.$\r$\n$\r$\nThe five games are not in it: the launcher builds each one from your own disc, once, and then it opens like any other program.$\r$\n$\r$\nHave an older version? Install over it. Your games and saves stay."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${NAME}.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open ${NAME}"
+!define MUI_FINISHPAGE_TEXT "It's also in your Start menu: press the Windows key and type ${NAME}."
+; the finish page's second box, used for the desktop icon
+!define MUI_FINISHPAGE_SHOWREADME ""
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "Put an icon on the desktop"
+!define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopIcon
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -36,6 +41,11 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+
+Function DesktopIcon
+  SetOutPath "$INSTDIR"
+  CreateShortCut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${NAME}.exe"
+FunctionEnd
 
 !macro CloseLauncher un
 Function ${un}CloseLauncher
@@ -97,5 +107,6 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\${NAME}\${NAME}.lnk"
   RMDir "$SMPROGRAMS\${NAME}"
+  Delete "$DESKTOP\${NAME}.lnk"
   DeleteRegKey HKCU "${KEY}"
 SectionEnd

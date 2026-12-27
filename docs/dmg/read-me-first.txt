@@ -21,8 +21,8 @@ High Stakes and Porsche Unleashed
   VEG's Modern Patch for High Stakes, Verok's patch 1.06 for Porsche Unleashed. Drop the downloaded file on the window as
   it is; you don't need to open it.
 
-Had version 0.1.2? The app finds your games. Options > Rebuild gives each one the new fixes; saves and settings stay. You
-can delete "Need for Speed Classics PC Installer".
+Had an earlier version? The app finds your games and offers to update them; saves and settings stay. You can delete
+version 0.1.2's "Need for Speed Classics PC Installer".
 
 In a game: Back + Start on a controller, F1 (fn+F1 on a MacBook) or Cmd+, opens the settings.
 Saves, settings and logs: ~/Library/Application Support/<game>/.

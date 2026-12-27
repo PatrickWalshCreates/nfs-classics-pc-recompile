@@ -3,13 +3,22 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
-## 0.2.0 — not released yet
+## 0.2.2 — not released yet
 
-The first version of this fork. Installed 0.1.2? Open the new app: it finds your games.
+- **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
+
+## 0.2.1 — 2026-12-26
+
+The first public version of this fork (0.2.0 was its test builds). Installed 0.1.2? Open the new app: it finds your games.
 Press Update; your saves and settings stay.
 
 - **The launcher (new, in place of the installer app):** one window for all five games: race, add a copy by dropping it in, rebuild. High
   Stakes and Porsche Unleashed build from the disc image and the patch as downloaded; nothing to unpack or put together.
+- **NFS SE, the freeze at the finish line:** on a point-to-point track the race stopped for good as the car reached the
+  checkpoint. The port loads the road further ahead than the 1996 game, past the end of the track's file. Fixed for both view
+  distances.
+- **NFS SE, the random freeze in a race:** two of the game's threads could take the same block of music at once; the music's place
+  was lost and the race waited for it for good. A bug of the 1996 game that today's computers hit far more often.
 - **Updates:** when an installed game was built by an earlier version, the launcher says so, and one button updates every game
   that is behind. Your saves stay.
 - **Need for Speed III, mouse:** one pointer instead of two, exactly where the mouse is, also in the 16:9 pause menu. It
@@ -28,11 +37,10 @@ Press Update; your saves and settings stay.
 - **Porsche Unleashed, another copy:** a folder with the CD's files and Verok's patch 1.06 (`nfs5.exe`) works.
 - **Disc images:** .mdf images (raw sectors with subchannel data) are read; until now they had to be converted first.
 - **Settings menu on Windows:** it names Windows' keys and File Explorer, not the Mac's.
-- **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
 - Building a game needs far less memory.
 - **Modern Windows (64-bit Windows 10 and 11), new:** the same launcher, with a setup program. It builds each game on the
-  PC from the player's own disc, with everything it needs inside; no administrator rights. Tested under Wine, not yet on a
-  real PC with a game.
+  PC from the player's own disc, with everything it needs inside; no administrator rights. First games built and
+  raced on a real PC on 2026-12-26. The setup program puts an icon on the desktop, unless you untick it.
 
 ## 0.1.2 — 2026-12-10
 
