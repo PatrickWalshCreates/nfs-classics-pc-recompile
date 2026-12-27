@@ -65,12 +65,12 @@ w = wait("the setup window", lambda: u.FindWindowW("#32770", NAME + " Setup"), 6
 wait("its first page", lambda: "Install" in children(w), 20)
 picture("setup-1")
 u.PostMessageW(u.GetDlgItem(w, 1), BM_CLICK, 0, 0)
-page = wait("the last page", lambda: (lambda c: c if "Finish" in c else None)(children(w)), 300)
+BOXES = ("Open " + NAME, "Put an icon on the desktop")
+# the button says Finish a moment before the last page and its boxes are there
+page = wait("the last page and its boxes", lambda: (lambda c: c if "Finish" in c and all(t in c for t in BOXES) else None)(children(w)), 300)
 picture("setup-2")
 print("last page:", sorted(page))
-for text in ("Open " + NAME, "Put an icon on the desktop"):
-    if text not in page:
-        sys.exit("FAIL: the last page has no box: " + text)
+for text in BOXES:
     if u.SendMessageW(page[text], BM_GETCHECK, 0, 0) != 1:
         sys.exit("FAIL: not ticked: " + text)
 u.PostMessageW(u.GetDlgItem(w, 1), BM_CLICK, 0, 0)
