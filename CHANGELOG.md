@@ -6,6 +6,8 @@ changed. Installed an earlier version? Say so: "open the new installer and choos
 ## 0.2.2 — not released yet
 
 - **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
+- **Graphics card on Windows:** a computer with two of them (a laptop with a built-in and a dedicated one) has a new setting: F1,
+  Display, Graphics Card. Automatic takes the dedicated one, as before.
 
 ## 0.2.1 — 2026-12-26
 

@@ -18,6 +18,11 @@
 #include <string>
 #include <vector>
 #include <SDL3/SDL_vulkan.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
 
 #include "host_vk.h"
 #include "overlay.h"
@@ -289,6 +294,13 @@ namespace
         return LoadRest();
     }
 
+    // a laptop with two GPUs: the separate one first, the software renderer last
+    int GpuRank(const VkPhysicalDeviceProperties &p)
+    {
+        return p.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 0 : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 1
+             : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU ? 3 : 2;
+    }
+
     bool MakeDevice()
     {
         if (!SDL_Vulkan_CreateSurface(g_window, g_inst, nullptr, &g_surface)) {
@@ -299,12 +311,11 @@ namespace
         vkEnumeratePhysicalDevices(g_inst, &n, nullptr);
         std::vector<VkPhysicalDevice> devs(n);
         vkEnumeratePhysicalDevices(g_inst, &n, devs.data());
-        // a laptop with two GPUs: the separate one first, the software renderer last
-        auto rank = [](VkPhysicalDevice d) {
+        const char *const want = getenv("NFSPC_GPU");       // the player's choice comes before the order below
+        auto rank = [&](VkPhysicalDevice d) {
             VkPhysicalDeviceProperties p;
             vkGetPhysicalDeviceProperties(d, &p);
-            return p.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 0 : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 1
-                 : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU ? 3 : 2;
+            return want && !strcmp(want, p.deviceName) ? -1 : GpuRank(p);
         };
         std::stable_sort(devs.begin(), devs.end(), [&](VkPhysicalDevice a, VkPhysicalDevice b) { return rank(a) < rank(b); });
         for (VkPhysicalDevice d : devs) {
@@ -1285,4 +1296,37 @@ void vkr_shutdown(void)
     if (g_surface) vkDestroySurfaceKHR(g_inst, g_surface, nullptr);
     if (g_inst) vkDestroyInstance(g_inst, nullptr);
     SDL_Vulkan_UnloadLibrary();
+}
+
+std::vector<std::string> vkr_gpu_names(void)
+{
+    std::vector<std::string> names;
+#ifdef _WIN32
+    // An instance of its own: the settings table is built before there is a window or SDL's Vulkan loader.
+    HMODULE lib = LoadLibraryA("vulkan-1.dll");
+    auto get = lib ? (PFN_vkGetInstanceProcAddr)(void *)GetProcAddress(lib, "vkGetInstanceProcAddr") : nullptr;
+    auto create = get ? (PFN_vkCreateInstance)get(nullptr, "vkCreateInstance") : nullptr;
+    VkInstanceCreateInfo ci = { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
+    VkInstance inst = VK_NULL_HANDLE;
+    if (create && create(&ci, nullptr, &inst) == VK_SUCCESS) {
+        auto list = (PFN_vkEnumeratePhysicalDevices)get(inst, "vkEnumeratePhysicalDevices");
+        auto props = (PFN_vkGetPhysicalDeviceProperties)get(inst, "vkGetPhysicalDeviceProperties");
+        uint32_t n = 0;
+        list(inst, &n, nullptr);
+        std::vector<VkPhysicalDevice> devs(n);
+        list(inst, &n, devs.data());
+        devs.resize(n);
+        std::vector<VkPhysicalDeviceProperties> found(n);
+        for (uint32_t i = 0; i < n; i++)
+            props(devs[i], &found[i]);
+        std::stable_sort(found.begin(), found.end(), [](const VkPhysicalDeviceProperties &a, const VkPhysicalDeviceProperties &b) { return GpuRank(a) < GpuRank(b); });
+        for (const auto &p : found)
+            if (p.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU && std::find(names.begin(), names.end(), p.deviceName) == names.end())
+                names.push_back(p.deviceName);
+        ((PFN_vkDestroyInstance)get(inst, "vkDestroyInstance"))(inst, nullptr);
+    }
+    if (lib)
+        FreeLibrary(lib);
+#endif
+    return names;
 }

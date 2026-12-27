@@ -397,6 +397,29 @@ namespace
     void ApplyRemaster() { ApplyPreset(kRemaster); }
     void ApplyOriginal() { ApplyPreset(kOriginal); }
 
+    // Windows, with more than one graphics card: which one draws, by name
+    std::vector<std::string> g_gpus;
+    std::vector<const char *> g_gpu_choices, g_gpu_values;
+    void ApplyGpu(int c, int at_start) { EnvSet("NFSPC_GPU", c ? g_gpu_values[c] : "", at_start); }
+    void GpuRow(std::vector<OverlayOption> &t)
+    {
+        if (host_headless())
+            return;
+        g_gpus = vkr_gpu_names();
+        if (g_gpus.size() < 2)
+            return;
+        g_gpu_choices = { "Automatic" };
+        g_gpu_values = { "auto" };
+        for (const std::string &name : g_gpus) {
+            g_gpu_choices.push_back(name.c_str());
+            g_gpu_values.push_back(name.c_str());
+        }
+        OverlayOption o = Row("Display", "Graphics Card", "Which graphics card draws the picture. Automatic takes the dedicated one when there is one. The built-in one saves power.",
+                              "The next time the game starts.", g_gpu_choices.data(), (int)g_gpu_choices.size(), 0, "gpu", g_gpu_values.data(), ApplyGpu);
+        o.restart = 1;
+        t.push_back(o);
+    }
+
     void ControlRows(std::vector<OverlayOption> &t, const char *const (*rows)[3], int n);
     void BuildTable()
     {
@@ -418,6 +441,7 @@ namespace
                         "Smoothness and delay: at once.", kOffOn, 2, 1, "vsync", k01, ApplyVsync));
         t.push_back(Row("Display", "Show FPS", "The game's own frames per second (not the screen's refreshes), in a bar beside or under the picture, or where the race HUD leaves room.",
                         "Beside or under the picture: at once.", kOffOn, 2, 0, "fps_counter", k01, ApplyFps));
+        GpuRow(t);
         user_rows("Display");
         t.push_back(Row("Graphics", "Post Anti-Aliasing (FXAA)", "Smooths jagged edges in the scaled picture. Costs almost nothing; softens fine text a little.",
                         "Edges in the whole picture: at once.", kOffOn, 2, 0, "fxaa", k01, ApplyFxaa));
