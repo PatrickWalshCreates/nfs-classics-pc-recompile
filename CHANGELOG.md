@@ -10,6 +10,8 @@ changed. Installed an earlier version? Say so: "open the new installer and choos
 - **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
 - **Graphics card on Windows:** a computer with two of them (a laptop with a built-in and a dedicated one) has a new setting: F1,
   Display, Graphics Card. Automatic takes the dedicated one, as before.
+- **High Stakes, chase camera:** the chase and far chase cameras no longer shake with the car's body. The car drives exactly
+  as before. The 1999 camera is still there: F1, Graphics, "Chase camera": Original.
 
 ## 0.2.1 — 2026-12-26
 
