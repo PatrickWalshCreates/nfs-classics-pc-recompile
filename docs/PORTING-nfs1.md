@@ -690,5 +690,10 @@ services that share one global (0x52481c) run one at a time.
 
 Checked 2026-12-26, the race of the report (Coastal 1, head to head, gas held), Linux build: before, stopped in the music at 105 s
 of race time (twice, once with thread switches made 50 times as frequent) or at the finish line (every run that reached it,
-2 of 2); after, past those points and to the results screen with Original and Long view distance. Not checked: the other tracks' finishes, a real
-Windows PC, a Mac.
+2 of 2); after, past those points and to the results screen with Original and Long view distance. Not checked there: the other tracks.
+
+Checked again 2026-12-26 on a real Windows PC (scripted, gas held, no steering): about 3 hours of race time on all eight roads, no
+freeze. Finish line and results screen: Coastal 1 (6 times), City 1 (4), Alpine 1 (1, Time Trial), Rusty Springs (1, 8 laps).
+"Continue" from the Checkpoint menu starts segment 2 (Coastal, City). Only part of the race, 10-16 minutes each: Autumn Valley,
+Burnt Sienna, Vertigo Ridge, Transtropolis, and segment 2 of Coastal and City. Not checked: the finishes of those, Alpine 2
+and 3, segment 3 of Coastal and City, a Mac. The results screen does not take clicks while the gas key is held; that is not a freeze.
