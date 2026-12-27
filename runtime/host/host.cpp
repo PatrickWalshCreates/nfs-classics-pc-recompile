@@ -398,9 +398,16 @@ namespace
     void ApplyOriginal() { ApplyPreset(kOriginal); }
 
     // Windows, with more than one graphics card: which one draws, by name
-    std::vector<std::string> g_gpus;
+    std::vector<std::string> g_gpus, g_gpu_labels;
     std::vector<const char *> g_gpu_choices, g_gpu_values;
     void ApplyGpu(int c, int at_start) { EnvSet("NFSPC_GPU", c ? g_gpu_values[c] : "", at_start); }
+    std::string GpuLabel(std::string n)         // the menu's value column is narrow
+    {
+        for (const char *cut : { "(R)", "(TM)", " Laptop GPU", " Graphics" })
+            for (size_t at; (at = n.find(cut)) != std::string::npos && n.size() > strlen(cut);)
+                n.erase(at, strlen(cut));
+        return n.size() > 28 ? n.substr(0, 26) + "..." : n;
+    }
     void GpuRow(std::vector<OverlayOption> &t)
     {
         if (host_headless())
@@ -410,9 +417,12 @@ namespace
             return;
         g_gpu_choices = { "Automatic" };
         g_gpu_values = { "auto" };
-        for (const std::string &name : g_gpus) {
-            g_gpu_choices.push_back(name.c_str());
-            g_gpu_values.push_back(name.c_str());
+        g_gpu_labels.clear();
+        for (const std::string &name : g_gpus)
+            g_gpu_labels.push_back(GpuLabel(name));
+        for (size_t k = 0; k < g_gpus.size(); k++) {
+            g_gpu_choices.push_back(g_gpu_labels[k].c_str());
+            g_gpu_values.push_back(g_gpus[k].c_str());
         }
         OverlayOption o = Row("Display", "Graphics Card", "Which graphics card draws the picture. Automatic takes the dedicated one when there is one. The built-in one saves power.",
                               "The next time the game starts.", g_gpu_choices.data(), (int)g_gpu_choices.size(), 0, "gpu", g_gpu_values.data(), ApplyGpu);

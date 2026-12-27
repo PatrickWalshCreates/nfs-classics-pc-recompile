@@ -178,6 +178,7 @@ Every row was proven in a race of that game: [NFS SE](docs/settings-audit.md), [
 | Display | Aspect Ratio | Keep Shape, Stretch, Integer Scale | how the picture fills the window: at its own shape with bars, stretched to the window, or at a whole-number multiple of its size |
 | Display | Scaling Filter | Nearest, Bilinear, Sharp Bilinear | how the picture is scaled to the window |
 | Display | VSync, Show FPS | Off, On | wait for the display; the game's frame counter beside or under the picture |
+| Display | Graphics Card | Automatic, or one of the PC's cards | Windows, on a PC with more than one: which one draws the game; next start. Automatic takes the dedicated one |
 | Display | Skip Intro Movies | Off, On | the logo and intro movies at the start are not played; next start (NFS II SE: only with the CD's `NFS2SEA.EXE`) |
 | Graphics | Resolution | 1-4 x 640 x 480 | the race drawn sharper (NFS SE: the 3D only, dashboard and texts stay 1x) |
 | Graphics | Aspect | 4:3, 16:10, 16:9 | wide races show more at the sides (same height of view); 16:10 fills a MacBook screen. In High Stakes it is the game's own Wide Screen option, split screen included; in Porsche Unleashed it replaces the game's own wide screen (a letterbox), which then has no effect. NFS SE calls the rows Race resolution and Race aspect and has a third, Race drawing (GPU or CPU) |
