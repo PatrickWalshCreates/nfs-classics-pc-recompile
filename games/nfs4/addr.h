@@ -34,6 +34,7 @@
 #define D_STEP        0x853b5cu
 #define D_CARS        0x661a88u
 #define D_VIEW        0x828fe8u         /* the view a race view's 3D part draws with: position +8, matrix +0x14, transposed +0x44 */
+#define D_CAMERAS     0x661950u         /* -> each player's camera record (2), then the ones used in their place when set (2) */
 #define D_GFX         0x7c3d1cu     /* the graphics settings block */
 #define D_GFX_MENU    0x728ab8u     /* the menus' copy of it */
 #define D_WIDE        0x7c3d5cu

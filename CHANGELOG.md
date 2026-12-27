@@ -3,6 +3,11 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
+## 0.2.2 — not released yet
+
+- **High Stakes, chase camera:** the chase and far chase cameras no longer shake with the car's body. The car drives exactly
+  as before. The 1999 camera is still there: F1, Graphics, "Chase camera": Original.
+
 ## 0.2.1 — 2026-12-26
 
 The first public version of this fork (0.2.0 was its test builds). Installed 0.1.2? Open the new app: it finds your games.

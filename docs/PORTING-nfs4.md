@@ -378,3 +378,34 @@ loaded, so the tours show after loading it again.
 
 Checked 2026-12-26 (Windows build under Wine): every car and track flag; $25,000 became $5,025,000; every tour listed after loading
 the career again. Not checked: races with the fun codes.
+
+## 12. The chase cameras' shake (games/nfs4/steady.c, 2026-12-26)
+
+Report: the chase and far chase cameras "go all over the place", NFS III's do not. Addresses: Modern Patch.
+
+- Cause: each step 0x43e7d0 turns the camera's offset by the car's whole matrix (car +0x34) and adds the car's position
+  (camera record +0x14); each picture 0x43be50 keeps it between ground and roof, and 0x43bb50 aims the view from there. So
+  every movement of the car's body moves and tilts the view. This is the code of the game's executable, not of the port;
+  it was not compared with the game running on Windows.
+- Fix: the row Graphics, "Chase camera" (key `chase_camera`, Steady by default, `NFSPC_STEADY=0|1`). In the hook on 0x4cd4a0
+  the view's tilt and height over the car follow the game's by 12 % of the difference a step, the heading is the mean of two
+  steps; the view gets the game's values back after the picture. Only camera kinds 3 (far chase) and 6 (chase) are changed,
+  plus the flight to the next view (0x13), where the difference fades out. A cut, a look to the side and a reset start afresh.
+  At 60 and 120 fps the steady views are what is blended.
+- Measured on an Apple M1 Pro, headless, a scripted race with alternating left and right steering, one camera record per step.
+  "Wobble" is the change of the change of tilt from step to step (95th percentile); "reversals" the steps where the tilt turns back:
+
+| Camera | Steps | Wobble, degrees | Reversals |
+|---|---|---|---|
+| NFS III chase | 577 | 0.024 | 0.2 % |
+| NFS III far chase | 580 | 0.010 | 0.7 % |
+| High Stakes chase, Original | 757 | 0.713 | 16.1 % |
+| High Stakes chase, Steady | 757 | 0.048 | 0.7 % |
+| High Stakes far chase, Original | 756 | 0.161 | 1.6 % |
+| High Stakes far chase, Steady | 756 | 0.022 | 0.0 % |
+
+- The player's car has the same position at every logged step with Steady, Original, 60 and 120 (1,554 to 1,751 steps a run).
+  The hash of its record differs on 50 to 92 steps between runs, also between runs with Original (50 to 64), as section 5 says.
+- The bumper camera is unchanged; the look behind still turns in one step. Over a steep crest the steady view tilts up to 3.4 degrees behind the
+  game's and stays within 0.3 units of its height.
+- Not checked: other tracks and cars, split screen, replays, pursuits, Windows, and the feel in play.
