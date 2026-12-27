@@ -1012,8 +1012,13 @@ void vkr_frame(const uint32_t *px, int w, int h, int pitch, const VkrParams &p)
     if (!g_dev)
         return;
     VkResult r = vkWaitForFences(g_dev, 1, &g_fence, VK_TRUE, UINT64_MAX);
-    if (r != VK_SUCCESS)
+    if (r != VK_SUCCESS) {          // the device is lost: nothing reaches the window any more
+        static bool said;
+        if (!said)
+            fprintf(stderr, "[host] Vulkan: vkWaitForFences: %d, no more pictures\n", (int)r);
+        said = true;
         return;
+    }
     if (!g_shot_path.empty())
         WriteShot();
 
@@ -1032,8 +1037,6 @@ void vkr_frame(const uint32_t *px, int w, int h, int pitch, const VkrParams &p)
             return;
 
     // The picture: the newest frame, uploaded into g_tex.
-    VkImageView src_view = g_tex_view;
-    uint32_t src_w = g_tex_w, src_h = g_tex_h;
     bool uploaded = false;
     if (px && w > 0 && h > 0 && EnsureTexture((uint32_t)w, (uint32_t)h)) {
         for (int yy = 0; yy < h; yy++)
@@ -1092,10 +1095,9 @@ void vkr_frame(const uint32_t *px, int w, int h, int pitch, const VkrParams &p)
 
     // Post passes, then the last pass into the window.
     float x = 0, y = 0, vw = 0, vh = 0;
-    src_w = use_scene ? sp.w : g_tex_w;
-    src_h = use_scene ? sp.h : g_tex_h;
-    if (use_scene)
-        src_view = sp.view;
+    // g_tex_view only from here on: EnsureTexture may just have made the texture again (first or larger picture)
+    const VkImageView src_view = use_scene ? sp.view : g_tex_view;
+    const uint32_t src_w = use_scene ? sp.w : g_tex_w, src_h = use_scene ? sp.h : g_tex_h;
     const bool draw = use_scene || (g_tex_ready && g_pic_w);
     VkImageView bloom = VK_NULL_HANDLE, final_view = VK_NULL_HANDLE;
     PC fin = {};

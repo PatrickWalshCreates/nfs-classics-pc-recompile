@@ -697,3 +697,16 @@ freeze. Finish line and results screen: Coastal 1 (6 times), City 1 (4), Alpine 
 "Continue" from the Checkpoint menu starts segment 2 (Coastal, City). Only part of the race, 10-16 minutes each: Autumn Valley,
 Burnt Sienna, Vertigo Ridge, Transtropolis, and segment 2 of Coastal and City. Not checked: the finishes of those, Alpine 2
 and 3, segment 3 of Coastal and City, a Mac. The results screen does not take clicks while the gas key is held; that is not a freeze.
+In two of these runs (Autumn Valley, one of Coastal) the game ran on but its window was dead, see the next section.
+
+## The dead window at the start (2026-12-26)
+
+Found on a Windows PC with an NVIDIA RTX A3000: in some starts the driver logged an MMU fault (event log, nvlddmkm 13 and 153) in the
+first second. The device was lost, `vkWaitForFences` failed at once from then on and nothing reached the window, while the game ran on;
+the FPS log shows it as a "screen" of about 2,300,000 Hz.
+
+Cause: `vkr_frame` (`runtime/host/host_vk.cpp`) read `g_tex_view` before `EnsureTexture`, which makes the texture again for the first or a
+larger picture; the first pass then sampled a null or destroyed view. Now the view is read after it. A lost device is said in the log once.
+
+Checked, starts of 4 s, 7 side by side: before 10 of 98 dead, after 0 of 98. The other four games after the fix: 0 of 12 each
+(not counted before it); each of the five raced once. Not checked: a Mac, AMD or Intel cards.
