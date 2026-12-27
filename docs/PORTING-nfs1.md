@@ -690,5 +690,30 @@ services that share one global (0x52481c) run one at a time.
 
 Checked 2026-12-26, the race of the report (Coastal 1, head to head, gas held), Linux build: before, stopped in the music at 105 s
 of race time (twice, once with thread switches made 50 times as frequent) or at the finish line (every run that reached it,
-2 of 2); after, past those points and to the results screen with Original and Long view distance. Not checked: the other tracks' finishes, a real
-Windows PC, a Mac.
+2 of 2); after, past those points and to the results screen with Original and Long view distance. Not checked there: the other tracks.
+
+Checked again 2026-12-26 on a real Windows PC (scripted, gas held, no steering): about 3 hours of race time on all eight roads, no
+freeze. Finish line and results screen: Coastal 1 (6 times), City 1 (4), Alpine 1 (1, Time Trial), Rusty Springs (1, 8 laps).
+"Continue" from the Checkpoint menu starts segment 2 (Coastal, City). Only part of the race, 10-16 minutes each: Autumn Valley,
+Burnt Sienna, Vertigo Ridge, Transtropolis, and segment 2 of Coastal and City. Not checked: the finishes of those, Alpine 2
+and 3, segment 3 of Coastal and City on Windows. The results screen does not take clicks while the gas key is held; that is not a freeze.
+In two of these runs (Autumn Valley, one of Coastal) the game ran on but its window was dead, see the next section.
+
+Checked 2026-12-27 on a Mac (M1 Pro, no window, up to 8 races at once, both view distances): more than 10 hours of race time on all
+eight roads, no freeze. Every finish was passed at least once: Coastal 1 (4 times), 2 (4), 3 (1); City 1 (6), 2 (3), 3 (2); Alpine 1 (4), 2 (1),
+3 (1); all laps of Rusty Springs, Autumn Valley, Burnt Sienna, Vertigo Ridge and Transtropolis (1 each). Gas held alone does not reach most of
+these; a test-only driver (not in the repo) steered along the road line of the track's file (36-byte records at +0x98c of [0x5041fc],
+position at +8) through the player's own input word. Not checked there: these races in a window or driven by hand.
+
+## The dead window at the start (2026-12-26)
+
+Found on a Windows PC with an NVIDIA RTX A3000: in some starts the driver logged an MMU fault (event log, nvlddmkm 13 and 153) in the
+first second. The device was lost, `vkWaitForFences` failed at once from then on and nothing reached the window, while the game ran on;
+the FPS log shows it as a "screen" of about 2,300,000 Hz.
+
+Cause: `vkr_frame` (`runtime/host/host_vk.cpp`) read `g_tex_view` before `EnsureTexture`, which makes the texture again for the first or a
+larger picture; the first pass then sampled a null or destroyed view. Now the view is read after it. A lost device is said in the log once.
+
+Checked, starts of 4 s, 7 side by side: before 10 of 98 dead, after 0 of 98. The other four games after the fix: 0 of 12 each
+(not counted before it); each of the five raced once. On a Mac (M1 Pro) no start was dead, before (0 of 48) or after (0 of 48); each of the
+five raced once in a window after the fix. Not checked: AMD or Intel cards.

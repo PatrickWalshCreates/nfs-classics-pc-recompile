@@ -37,6 +37,7 @@
 #include "../../runtime/host/host.h"
 #include "../../runtime/glide/glide.h"
 #include "addr.h"
+#include "steady.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -56,7 +57,9 @@ static void race_render(X86 *c, int kind) {
     int was = pend;
     glide_hide = was == PIC_REAL_HIDDEN;
     glide_frame_check = was == PIC_BLENDED ? frame_check : NULL;
+    nfs4_steady_begin();
     ORIG(A_RACE_PICTURE)(c);
+    nfs4_steady_end();
     glide_hide = 0;
     glide_frame_check = NULL;
     if (was != PIC_BLENDED) { tris_prev = tris_cur; tris_cur = glide_stats.tris; }   /* counted at the swap: that list's */
@@ -279,6 +282,7 @@ static int cut;                          /* the main view's camera jumped this t
 static void view_camera(uint32_t view);
 extern void ORIG(A_VIEW_CAMERA)(X86 *c);
 void HOOK(A_VIEW_CAMERA)(X86 *c) {       /* eax: the view, set for this picture; the call derives the world's matrices */
+    if (nfs4_in_race && view_mode != 2 && c->r[EAX] == G_VIEW) nfs4_steady_view();   /* an in-between picture blends views already steady */
     view_camera(c->r[EAX]);
     ORIG(A_VIEW_CAMERA)(c);
 }

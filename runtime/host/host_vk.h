@@ -3,6 +3,8 @@
  * offscreen targets, a last pass (sharpening, bloom, colour, CRT) into the window, then the overlay. Main thread only.
  * From nfs-classics-ps1-recompile (same authors), without its hardware renderer. */
 #pragma once
+#include <string>
+#include <vector>
 #include <SDL3/SDL.h>
 #include <stdint.h>
 #ifndef VK_NO_PROTOTYPES
@@ -44,6 +46,9 @@ void vkr_frame(const uint32_t *px, int w, int h, int pitch, const VkrParams &p);
 /* Where the last picture went in the window, in pixels: x, y, w, h. false before the first one. */
 bool vkr_picture_rect(float r[4]);
 void vkr_shutdown(void);
+/* The computer's graphics cards by name, the one taken by default first; software renderers left out. May be called before
+ * vkr_init. NFSPC_GPU=<name> makes vkr_init take that one (the default when it is gone). Empty but on Windows. */
+std::vector<std::string> vkr_gpu_names(void);
 
 /* A picture drawn on the GPU by a game-side renderer (the Glide layer, runtime/glide/glide_vk.cpp). The scene function
  * runs on the main thread in every refresh, after the GPU finished the last one, with the refresh's command buffer

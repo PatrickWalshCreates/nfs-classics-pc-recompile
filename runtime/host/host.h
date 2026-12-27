@@ -23,6 +23,9 @@ int host_headless(void);                         /* NFSPC_HEADLESS=1: no window,
 /* The player folder for this title: made if missing. host_run calls it with its title; call it first to use host_dir
  * before host_run. 0, or -1 when the folder cannot be made. */
 int host_init(const char *title);
+/* Windows, for a port that is not one of the Need for Speed games: the folder in %LOCALAPPDATA% that holds <title>
+ * (default "Need for Speed Classics PC"; "": <title> itself is in %LOCALAPPDATA%). Call before host_init. No effect on the Mac. */
+void host_set_app_folder(const char *name);
 /* A folder of the player's tree, no trailing slash: "root", "player", "save", "logs". NULL before host_init or for
  * another name. */
 const char *host_dir(const char *which);
@@ -48,6 +51,10 @@ void host_present_rgba(const uint32_t *pixels, int width, int height, int pitch_
 void host_present8(const uint8_t *pixels, int pitch, const uint32_t palette_rgba[256]);
 void host_present16(const uint16_t *pixels, int pitch, int r5g6b5);
 uint64_t host_frames(void);
+/* The screen's refreshes a second as measured, 0 while not known, without vsync and headless. A game whose rate fits the
+ * screen's shows every frame equally long by presenting, then waiting for n refreshes since its last wait (at most 0.1 s). */
+double host_refresh_hz(void);
+void host_wait_refreshes(int n);
 /* a picture drawn on the GPU (runtime/host/host_vk.h, vkr_set_scene) was shown: counted like a presented frame */
 void host_count_frame(void);
 

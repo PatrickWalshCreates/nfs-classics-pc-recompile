@@ -40,6 +40,8 @@
 #include <deque>
 #include <filesystem>
 #include <mutex>
+#include <chrono>
+#include <condition_variable>
 #include <string>
 #include <utility>
 #include <vector>
@@ -69,11 +71,13 @@
 // The menu's words for this system. The Windows key is Windows' own, so Cmd shortcuts are named on the Mac only.
 #ifdef _WIN32
 #define FILE_MANAGER "File Explorer"
+#define THE_COMPUTER "Windows"
 #define CMD_F ""
 #define CMD_F_KEYS ""
 #define CMD_COMMA ""
 #else
 #define FILE_MANAGER "Finder"
+#define THE_COMPUTER "the Mac"
 #define CMD_F "Cmd+F or "
 #define CMD_F_KEYS "Cmd+F  /  "
 #define CMD_COMMA "Cmd+,  /  "
@@ -245,17 +249,21 @@ namespace
 
 #endif
 
+    std::string g_app_folder = "Need for Speed Classics PC";    // Windows: host_set_app_folder
+
     bool MakeDirs(const char *title)
     {
 #ifdef _WIN32
-        // %LOCALAPPDATA%/Need for Speed Classics PC/<title>
+        // %LOCALAPPDATA%/Need for Speed Classics PC/<title>, or the folder host_set_app_folder names
         const char *local = getenv("LOCALAPPDATA");
         if (!local || !*local)
             return false;
         std::string app = local;
         std::replace(app.begin(), app.end(), '\\', '/');
-        app += "/Need for Speed Classics PC";
-        mkdir(app.c_str(), 0755);
+        if (!g_app_folder.empty()) {
+            app += "/" + g_app_folder;
+            mkdir(app.c_str(), 0755);
+        }
         // a folder name without what Windows does not allow in one ("Need for Speed: High Stakes")
         std::string folder = title;
         folder.erase(std::remove_if(folder.begin(), folder.end(), [](char c) { return strchr("<>:\"/\\|?*", c) != nullptr; }), folder.end());
@@ -290,7 +298,12 @@ namespace
     // game.prev.log).
     void RedirectLog()
     {
-        if (isatty(STDERR_FILENO) || getenv("NFSPC_LOG_STDERR"))
+#ifdef _WIN32
+        bool terminal = compat_is_console(STDERR_FILENO);
+#else
+        bool terminal = isatty(STDERR_FILENO);
+#endif
+        if (terminal || getenv("NFSPC_LOG_STDERR"))
             return;
         std::string log = g_logs + "/game.log";
 #ifdef _WIN32
@@ -300,7 +313,11 @@ namespace
 #endif
         if (freopen(log.c_str(), "w", stderr))
             dup2(fileno(stderr), STDOUT_FILENO);
+#ifdef _WIN32
+        setvbuf(stderr, nullptr, _IONBF, 0);    // Windows has no line buffering: a crash would lose the last lines
+#else
         setvbuf(stderr, nullptr, _IOLBF, 0);
+#endif
     }
 
     // A windowed run works in player/ (settings.ini there, as in every port): paths given in the environment for
@@ -380,6 +397,39 @@ namespace
     void ApplyRemaster() { ApplyPreset(kRemaster); }
     void ApplyOriginal() { ApplyPreset(kOriginal); }
 
+    // Windows, with more than one graphics card: which one draws, by name
+    std::vector<std::string> g_gpus, g_gpu_labels;
+    std::vector<const char *> g_gpu_choices, g_gpu_values;
+    void ApplyGpu(int c, int at_start) { EnvSet("NFSPC_GPU", c ? g_gpu_values[c] : "", at_start); }
+    std::string GpuLabel(std::string n)         // the menu's value column is narrow
+    {
+        for (const char *cut : { "(R)", "(TM)", " Laptop GPU", " Graphics" })
+            for (size_t at; (at = n.find(cut)) != std::string::npos && n.size() > strlen(cut);)
+                n.erase(at, strlen(cut));
+        return n.size() > 28 ? n.substr(0, 26) + "..." : n;
+    }
+    void GpuRow(std::vector<OverlayOption> &t)
+    {
+        if (host_headless())
+            return;
+        g_gpus = vkr_gpu_names();
+        if (g_gpus.size() < 2)
+            return;
+        g_gpu_choices = { "Automatic" };
+        g_gpu_values = { "auto" };
+        g_gpu_labels.clear();
+        for (const std::string &name : g_gpus)
+            g_gpu_labels.push_back(GpuLabel(name));
+        for (size_t k = 0; k < g_gpus.size(); k++) {
+            g_gpu_choices.push_back(g_gpu_labels[k].c_str());
+            g_gpu_values.push_back(g_gpus[k].c_str());
+        }
+        OverlayOption o = Row("Display", "Graphics Card", "Which graphics card draws the picture. Automatic takes the dedicated one when there is one. The built-in one saves power.",
+                              "The next time the game starts.", g_gpu_choices.data(), (int)g_gpu_choices.size(), 0, "gpu", g_gpu_values.data(), ApplyGpu);
+        o.restart = 1;
+        t.push_back(o);
+    }
+
     void ControlRows(std::vector<OverlayOption> &t, const char *const (*rows)[3], int n);
     void BuildTable()
     {
@@ -401,6 +451,7 @@ namespace
                         "Smoothness and delay: at once.", kOffOn, 2, 1, "vsync", k01, ApplyVsync));
         t.push_back(Row("Display", "Show FPS", "The game's own frames per second (not the screen's refreshes), in a bar beside or under the picture, or where the race HUD leaves room.",
                         "Beside or under the picture: at once.", kOffOn, 2, 0, "fps_counter", k01, ApplyFps));
+        GpuRow(t);
         user_rows("Display");
         t.push_back(Row("Graphics", "Post Anti-Aliasing (FXAA)", "Smooths jagged edges in the scaled picture. Costs almost nothing; softens fine text a little.",
                         "Edges in the whole picture: at once.", kOffOn, 2, 0, "fxaa", k01, ApplyFxaa));
@@ -443,7 +494,7 @@ namespace
         original.help = "Turns every picture effect off again (resolution and aspect stay).";
         original.where = "The picture: at once."; original.action = ApplyOriginal; original.action_label = "Apply";
         t.push_back(original);
-        t.push_back(Row("Audio", "Master Volume", "The whole game's sound, before the Mac's volume.",
+        t.push_back(Row("Audio", "Master Volume", "The whole game's sound, before " THE_COMPUTER "'s volume.",
                         "All the game's sound: at once.", kPct, 11, 10, "volume", kPctV, ApplyVolume));
         t.push_back(Row("Audio", "Mute", "Silences the game; the volume stays as it is.",
                         "All the game's sound: at once.", kOffOn, 2, 0, "mute", k01, ApplyMute));
@@ -1411,7 +1462,8 @@ void host_set_fps_spot(float fx, float fy)
 
 int host_headless(void) { return g_headless; }
 uint64_t host_frames(void) { return g_frames.load(); }
-void host_count_frame(void) { g_frames++; }
+static std::atomic<unsigned long long> g_gpu_frames;    // of g_frames: drawn on the GPU
+void host_count_frame(void) { g_frames++; g_gpu_frames++; }
 
 int host_init(const char *title)
 {
@@ -1431,6 +1483,12 @@ const char *host_dir(const char *which)
     return nullptr;
 }
 
+void host_set_app_folder(const char *name)
+{
+    if (name && g_root.empty())
+        g_app_folder = name;
+}
+
 int host_add_option(const OverlayOption *opt)
 {
     if (g_started || !opt)
@@ -1447,6 +1505,66 @@ void host_set_mode(int w, int h, int bpp)
     (void)bpp;
     g_mode_w = w > 0 ? w : 1;
     g_mode_h = h > 0 ? h : 1;
+}
+
+/* ---- the screen's refreshes, counted by the window's loop (host_run) */
+static std::mutex g_tick_mu;
+static std::condition_variable g_tick_cv;
+static unsigned long long g_ticks;
+static uint64_t g_tick_at;                     // when the last one was counted
+static double g_tick_hz;                        // over the last half second; 0: not known, or no vsync
+
+static void CountRefresh(void)
+{
+    static uint64_t since;
+    static unsigned long long first;
+    const uint64_t now = host_ticks_ns();
+    {
+        std::lock_guard<std::mutex> l(g_tick_mu);
+        g_ticks++;
+        g_tick_at = now;
+        if (!s_vsync.load() || !since) {
+            g_tick_hz = 0;
+            since = now;
+            first = g_ticks;
+        } else if (now - since >= 500000000ull) {
+            g_tick_hz = (double)(g_ticks - first) * 1e9 / (double)(now - since);
+            since = now;
+            first = g_ticks;
+        }
+    }
+    g_tick_cv.notify_all();
+}
+
+double host_refresh_hz(void)
+{
+    std::lock_guard<std::mutex> l(g_tick_mu);
+    return g_tick_hz;
+}
+
+/* The window's loop learns of a refresh up to a few ms late, now and then. A game that starts its frame right then moves by
+ * uneven steps, so this follows the refreshes' average rhythm, and returns a little after it to have the late ones in. */
+void host_wait_refreshes(int n)
+{
+    static unsigned long long last;             // the game's thread only
+    static double beat;                         // the rhythm's time of refresh `last`, ns
+    unsigned long long passed;
+    double at, period;
+    {
+        std::unique_lock<std::mutex> l(g_tick_mu);
+        g_tick_cv.wait_for(l, std::chrono::milliseconds(100), [&] { return g_ticks >= last + (unsigned)n; });
+        passed = g_ticks - last;
+        last = g_ticks;
+        at = (double)g_tick_at;
+        period = g_tick_hz > 0 ? 1e9 / g_tick_hz : 0;
+    }
+    if (period <= 0)
+        return;
+    beat += (double)passed * period;
+    beat = fabs(at - beat) > period / 2 ? at : beat + (at - beat) * 0.05;
+    const double due = beat + std::min(period / 5, 3e6), now = (double)host_ticks_ns();
+    if (due > now && due - now < period)
+        host_sleep_ns((uint64_t)(due - now));
 }
 
 void host_present_rgba(const uint32_t *px, int w, int h, int pitch, float aspect)
@@ -1705,6 +1823,7 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
     const uint64_t t0 = host_ticks_ns();
     uint64_t fps_t = t0, fps_n = 0, mouse_t = t0;
     double fps = 0;
+    int stale = 0;
     bool cursor_shown = true;
     int shot_done = 0;
     char shot_name[1024];
@@ -1820,7 +1939,8 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
             fps = (double)(n - fps_n) * 1e9 / (double)(tn - fps_t);
             static const bool fps_log = getenv("NFSPC_FPS_LOG") != nullptr;
             if (fps_log)
-                fprintf(stderr, "[host] %.1f fps\n", fps);
+                fprintf(stderr, "[host] %.1f fps, screen %.2f Hz, %d refreshes without a new frame\n", fps, host_refresh_hz(), stale);
+            stale = 0;
             fps_n = n;
             fps_t = tn;
         }
@@ -1838,7 +1958,10 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
         p.brightness = s_bright - 3; p.contrast = s_contrast - 3; p.saturation = s_sat - 3; p.gamma = s_gamma - 3;
         if (g_fh_ > 0 && p.base_h > g_fh_)
             p.base_h = 0;               // a frame smaller than the mode (not the game's picture): its own height
+        const unsigned long long gpu_before = g_gpu_frames.load();
         vkr_frame(fresh ? g_front.data() : nullptr, g_fw_, g_fh_, g_fw_, p);
+        stale += !fresh && g_gpu_frames.load() == gpu_before;
+        CountRefresh();
         if (!s_vsync.load())
             SDL_Delay(1);               // no vsync: do not spin
     }

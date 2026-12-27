@@ -13,6 +13,8 @@ Windows. Bring your own disc; nothing of the games is included.
 | **Modern Windows PC**, 64-bit Windows 10 or 11 | All five games built and raced on a real PC (2026-12-26) |
 | Intel Macs, 32-bit Windows, Windows 95 to 8.1 | Not supported |
 
+**Latest version: 0.2.2** (December 27, 2026)
+
 **Download: [for Mac](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Mac.dmg) · [for Windows](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Windows-Setup.exe)**
 ([all versions and what's new](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases), [how to install](#install-and-play), [the website](https://patrickwalshcreates.github.io/nfs-classics-pc-recompile/))
 
@@ -24,9 +26,9 @@ Windows. Bring your own disc; nothing of the games is included.
 
 ## What this fork adds
 
-Version 0.2.1 (2026-12-26), the first release of this fork ([changelog](CHANGELOG.md)).
+Version 0.2.2 (2026-12-27; 0.2.1 was the first release of this fork, [changelog](CHANGELOG.md)).
 
-| | State (2026-12-26) |
+| | State (2026-12-27) |
 |---|---|
 | **NFS III mouse:** one pointer, exactly where your mouse is, that stays put when a click opens a new screen | Done |
 | **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
@@ -37,7 +39,10 @@ Version 0.2.1 (2026-12-26), the first release of this fork ([changelog](CHANGELO
 | **Porsche Unleashed** with Verok's patch 1.06 | Done |
 | **Cheats page** in every game's settings menu (F1): all cars, all tracks, career money, the games' own fun codes | Done |
 | **New launcher, Mac and Windows:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done |
-| **NFS SE:** no more freeze at the finish line, nor at random in a race | Done; checked on one track |
+| **NFS SE:** no more freeze at the finish line, nor at random in a race | Done; every track raced without a freeze |
+| **High Stakes:** chase cameras that don't shake with the car's body (the 1999 camera is still in the menu) | Done, new in 0.2.2 |
+| **NFS II SE:** no more choppy races on Windows PCs with NVIDIA graphics | Done, new in 0.2.2; seen and checked on one PC |
+| **NFS SE on Windows:** no more black window at some starts with NVIDIA graphics | Done, new in 0.2.2; checked on one PC |
 | **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
 
 ## What it is
@@ -178,10 +183,12 @@ Every row was proven in a race of that game: [NFS SE](docs/settings-audit.md), [
 | Display | Aspect Ratio | Keep Shape, Stretch, Integer Scale | how the picture fills the window: at its own shape with bars, stretched to the window, or at a whole-number multiple of its size |
 | Display | Scaling Filter | Nearest, Bilinear, Sharp Bilinear | how the picture is scaled to the window |
 | Display | VSync, Show FPS | Off, On | wait for the display; the game's frame counter beside or under the picture |
+| Display | Graphics Card | Automatic, or one of the PC's cards | Windows, on a PC with more than one: which one draws the game; next start. Automatic takes the dedicated one |
 | Display | Skip Intro Movies | Off, On | the logo and intro movies at the start are not played; next start (NFS II SE: only with the CD's `NFS2SEA.EXE`) |
 | Graphics | Resolution | 1-4 x 640 x 480 | the race drawn sharper (NFS SE: the 3D only, dashboard and texts stay 1x) |
 | Graphics | Aspect | 4:3, 16:10, 16:9 | wide races show more at the sides (same height of view); 16:10 fills a MacBook screen. In High Stakes it is the game's own Wide Screen option, split screen included; in Porsche Unleashed it replaces the game's own wide screen (a letterbox), which then has no effect. NFS SE calls the rows Race resolution and Race aspect and has a third, Race drawing (GPU or CPU) |
 | Graphics | Race frame rate | Original (the game's own rate), 60 fps (experimental), 120 fps (experimental) | pictures at the screen's rate, with the cars and the camera placed between the game's last two steps; the race itself is unchanged, and a camera cut shows the game's own picture. NFS SE and NFS II SE: between the game's ~33 steps a second (NFS SE 60 and 120 are 66.7 and 133.3 pictures a second, 2 or 4 per step). NFS III: between its 64 steps a second. High Stakes and Porsche Unleashed: between their 32 steps a second. Original is the tested mode; the pause menu works at every rate |
+| Graphics | Chase camera | Steady (default), Original | High Stakes only: the chase and far chase cameras no longer shake with the car's body. Original: as in 1999. The race itself is unchanged |
 | Graphics | Race resolution, Race aspect, Race drawing | as Resolution and Aspect; GPU, CPU | NFS SE only: the 3D picture of a race at 1-4 x 640 x 480, its aspect, and whether the GPU or the CPU draws it |
 | Race | Automatic drives off | Original, On (default) | NFS SE only: with the automatic gearbox, pressing the gas puts the car in drive at the start and after a crash. Original: it waits in neutral until you shift up once, as in 1996 |
 | Graphics | View distance | Original, Long | NFS SE only: Long draws the track and scenery 44 slices ahead instead of 28, at the game's far view (F3) |

@@ -248,6 +248,28 @@ Pictures: a menu drawn on both paths differs by 0.6 on average (max channel), 2 
 cursor); race pictures match by eye (HUD, mirror, fog, rain, sparks, smoke; mean brightness 40.0 CPU / 40.25 GPU at the
 same moment). The car log is unchanged (section 6).
 
+## 3d. Choppy on Windows with NVIDIA graphics (2026-12-26)
+
+Seen on a Dell Precision 7670 (Windows 11, RTX A3000, its 60 Hz screen on the Intel graphics): races and menus choppy at times.
+Cause: a race replaces about 100 textures a frame for long stretches, and `runtime/glide/glide_vk.cpp` made and freed an image
+with its own `vkAllocateMemory` for each (menus: for each linear frame buffer write). With this driver that took about 15 ms a frame
+on the window's thread, so every second refresh was missed. Images are now kept and used again by size (`g_pool`); one that
+nothing wanted for 120 drawn frames is freed.
+
+The same scripted race (3x 16:9, window 1600 x 900, Original), one build with the pool off and on, run off, on, on, off:
+
+| | Refreshes a second | Over 25 ms | Making a frame's commands | Fps, median |
+|---|---|---|---|---|
+| off | 38.1 / 38.0 | 55 % / 51 % | 15.0 / 15.1 ms | 32 / 30 |
+| on | 59.9 / 59.9 | 0.1 % / 0.1 % | 0.7 / 0.7 ms | 60 / 60 |
+
+- Not the cause: the number of swapchain images (3 instead of 2, menus: no better). The Intel graphics held 60 in the menus
+  with the old code.
+- Original against 60 fps with the pool on: both show 60 pictures a second. Original leaves out about 4 of the game's 65
+  half-steps a second on a 60 Hz screen (nothing between is drawn), 60 fps interpolates. The car log (every 100 steps, to step 1000) was the
+  same in one run of each.
+- Not measured: a Mac, an AMD card, NFS III and High Stakes races (same code).
+
 ## 4. The simulation is the same in every setting
 
 The race loop (0x470070) runs one simulation step per tick of [0x51080c] (130 Hz timer / 4 = 32.5 Hz) and counts them in

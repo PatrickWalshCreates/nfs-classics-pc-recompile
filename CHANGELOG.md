@@ -3,6 +3,18 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
+## 0.2.2 — 2026-12-27
+
+- **Need for Speed II SE, choppy races and menus on Windows PCs with NVIDIA graphics:** getting graphics memory for every changed
+  texture held up the picture. It is now kept and used again: on the PC where it was seen, a race went from about 30 to a steady 60 fps.
+- **A black window at the start on Windows PCs with NVIDIA graphics:** Need for Speed SE sometimes (about 1 start in 10 on the PC where
+  it was seen) ran on behind a window that showed nothing, until it was started again. Fixed; the faulty code was shared by all five games.
+- **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
+- **Graphics card on Windows:** a computer with two of them (a laptop with a built-in and a dedicated one) has a new setting: F1,
+  Display, Graphics Card. Automatic takes the dedicated one, as before.
+- **High Stakes, chase camera:** the chase and far chase cameras no longer shake with the car's body. The car drives exactly
+  as before. The 1999 camera is still there: F1, Graphics, "Chase camera": Original.
+
 ## 0.2.1 — 2026-12-26
 
 The first public version of this fork (0.2.0 was its test builds). Installed 0.1.2? Open the new app: it finds your games.
