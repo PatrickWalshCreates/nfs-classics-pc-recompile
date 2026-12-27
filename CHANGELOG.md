@@ -3,7 +3,7 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
-## 0.2.2 — not released yet
+## 0.2.2 — 2026-12-27
 
 - **Need for Speed II SE, choppy races and menus on Windows PCs with NVIDIA graphics:** getting graphics memory for every changed
   texture held up the picture. It is now kept and used again: on the PC where it was seen, a race went from about 30 to a steady 60 fps.

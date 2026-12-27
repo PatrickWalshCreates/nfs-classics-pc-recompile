@@ -13,6 +13,8 @@ Windows. Bring your own disc; nothing of the games is included.
 | **Modern Windows PC**, 64-bit Windows 10 or 11 | All five games built and raced on a real PC (2026-12-26) |
 | Intel Macs, 32-bit Windows, Windows 95 to 8.1 | Not supported |
 
+**Latest version: 0.2.2** (December 27, 2026)
+
 **Download: [for Mac](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Mac.dmg) · [for Windows](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases/latest/download/Need-for-Speed-Classics-Windows-Setup.exe)**
 ([all versions and what's new](https://github.com/PatrickWalshCreates/nfs-classics-pc-recompile/releases), [how to install](#install-and-play), [the website](https://patrickwalshcreates.github.io/nfs-classics-pc-recompile/))
 
@@ -24,9 +26,9 @@ Windows. Bring your own disc; nothing of the games is included.
 
 ## What this fork adds
 
-Version 0.2.1 (2026-12-26), the first release of this fork ([changelog](CHANGELOG.md)).
+Version 0.2.2 (2026-12-27; 0.2.1 was the first release of this fork, [changelog](CHANGELOG.md)).
 
-| | State (2026-12-26) |
+| | State (2026-12-27) |
 |---|---|
 | **NFS III mouse:** one pointer, exactly where your mouse is, that stays put when a click opens a new screen | Done |
 | **NFS III widescreen:** the 3-2-1 countdown, big messages and the light bar under the mirror are centred | Done |
@@ -37,7 +39,10 @@ Version 0.2.1 (2026-12-26), the first release of this fork ([changelog](CHANGELO
 | **Porsche Unleashed** with Verok's patch 1.06 | Done |
 | **Cheats page** in every game's settings menu (F1): all cars, all tracks, career money, the games' own fun codes | Done |
 | **New launcher, Mac and Windows:** one window for all five games; drop in a disc image (and the patch, for High Stakes and Porsche Unleashed) and it builds the game | Done |
-| **NFS SE:** no more freeze at the finish line, nor at random in a race | Done; checked on one track |
+| **NFS SE:** no more freeze at the finish line, nor at random in a race | Done; every track raced without a freeze |
+| **High Stakes:** chase cameras that don't shake with the car's body (the 1999 camera is still in the menu) | Done, new in 0.2.2 |
+| **NFS II SE:** no more choppy races on Windows PCs with NVIDIA graphics | Done, new in 0.2.2; seen and checked on one PC |
+| **NFS SE on Windows:** no more black window at some starts with NVIDIA graphics | Done, new in 0.2.2; checked on one PC |
 | **NFS III:** smooth 60/120 fps, an unstretched widescreen cockpit, the HUD at the screen's edges | Planned |
 
 ## What it is

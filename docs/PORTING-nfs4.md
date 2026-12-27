@@ -408,4 +408,6 @@ Report: the chase and far chase cameras "go all over the place", NFS III's do no
   The hash of its record differs on 50 to 92 steps between runs, also between runs with Original (50 to 64), as section 5 says.
 - The bumper camera is unchanged; the look behind still turns in one step. Over a steep crest the steady view tilts up to 3.4 degrees behind the
   game's and stays within 0.3 units of its height.
-- Not checked: other tracks and cars, split screen, replays, pursuits, Windows, and the feel in play.
+- Played by hand on a Mac 2026-12-27: much better than the original camera.
+- On Windows the row works and one race ran; not driven by hand there. Not checked: split screen, replays, pursuits; other tracks and cars
+  were not measured.
