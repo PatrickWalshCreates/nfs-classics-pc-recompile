@@ -75,9 +75,15 @@ namespace
         VkDeviceMemory mem = VK_NULL_HANDLE;
         VkImageView view = VK_NULL_HANDLE;
     };
-    struct GpuTex
+    struct PoolImage
     {
         Image im;
+        uint32_t w = 0, h = 0, levels = 0;
+        unsigned idle = 0;      // frames drawn since it was given back
+    };
+    struct GpuTex
+    {
+        PoolImage p;
         VkDescriptorSet set = VK_NULL_HANDLE;
     };
     struct Buffer
@@ -96,7 +102,11 @@ namespace
     GpuTex *g_white;            // for states without a texture
 
     Buffer g_vtx, g_states, g_fog, g_stage, g_rb;
-    std::vector<Image> g_dead;  // freed after the next fence (linear frame buffer images)
+    // Images for textures and linear frame buffer writes, kept to be used again: a race can change 100 textures
+    // a frame, and getting and freeing graphics memory for each is slow with NVIDIA's Windows driver (docs/PORTING-nfs2.md, 3d).
+    std::vector<PoolImage> g_pool;      // free: the GPU is done with them
+    std::vector<PoolImage> g_lfb_used;  // the last frame's linear frame buffer images: free after the next fence
+    const unsigned kPoolKeep = 120;     // frames an unused image is kept
     uint32_t *g_rb_dst;         // a readback waiting for its copy (the GPU finished it at the next refresh)
     size_t g_rb_bytes;
 
@@ -668,13 +678,50 @@ namespace
                     VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
     }
 
+    bool TakeImage(PoolImage &p, uint32_t w, uint32_t h, uint32_t levels)
+    {
+        for (size_t k = g_pool.size(); k-- > 0;)
+            if (g_pool[k].w == w && g_pool[k].h == h && g_pool[k].levels == levels) {
+                p = g_pool[k];
+                g_pool[k] = g_pool.back();
+                g_pool.pop_back();
+                return true;
+            }
+        p = { Image(), w, h, levels, 0 };
+        if (MakeImage(p.im, w, h, levels, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT))
+            return true;
+        DropImage(p.im);
+        return false;
+    }
+    void GiveImage(PoolImage p)
+    {
+        if (!p.im.img)
+            return;
+        p.idle = 0;
+        g_pool.push_back(p);
+    }
+    // once a drawn frame: the images nothing wanted for a while are freed, a few at a time
+    void AgePool()
+    {
+        int drop = 4;
+        for (size_t k = 0; k < g_pool.size();) {
+            if (++g_pool[k].idle > kPoolKeep && drop > 0) {
+                drop--;
+                DropImage(g_pool[k].im);
+                g_pool[k] = g_pool.back();
+                g_pool.pop_back();
+                if (k < g_pool.size())
+                    g_pool[k].idle++;       // the one moved here has its turn too
+            }
+            k++;
+        }
+    }
+
     GpuTex *NewTex(int levels, const int *w, const int *h)
     {
         GpuTex *g = new GpuTex();
-        if (!MakeImage(g->im, (uint32_t)w[0], (uint32_t)h[0], (uint32_t)levels, VK_FORMAT_R8G8B8A8_UNORM,
-                       VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT) ||
-            !(g->set = TexSet(g_tex_pool, g->im.view))) {
-            DropImage(g->im);
+        if (!TakeImage(g->p, (uint32_t)w[0], (uint32_t)h[0], (uint32_t)levels) || !(g->set = TexSet(g_tex_pool, g->p.im.view))) {
+            GiveImage(g->p);
             delete g;
             return nullptr;
         }
@@ -684,7 +731,7 @@ namespace
     void FreeTex(GpuTex *g)
     {
         if (g->set) vkFreeDescriptorSets(D.dev, g_tex_pool, 1, &g->set);
-        DropImage(g->im);
+        GiveImage(g->p);
         delete g;
     }
 
@@ -778,7 +825,7 @@ namespace
             if (!(g_white = NewTex(1, &w1, &h1)))
                 return false;
             ups.emplace_back();
-            StageLevels(ups.back(), g_white->im.img, 1, &w1, &h1, &px, &at);
+            StageLevels(ups.back(), g_white->p.im.img, 1, &w1, &h1, &px, &at);
         }
         for (unsigned k = 0; k < l.nstates; k++) {
             GTex *t = l.states[k].tex;
@@ -789,7 +836,7 @@ namespace
                 continue;           // drawn untextured
             t->gpu = g;
             ups.emplace_back();
-            StageLevels(ups.back(), g->im.img, t->nlev, t->w, t->h, t->lev, &at);
+            StageLevels(ups.back(), g->p.im.img, t->nlev, t->w, t->h, t->lev, &at);
             g_uploads++;
         }
         std::vector<VkDescriptorSet> lfb_sets;
@@ -797,16 +844,14 @@ namespace
             const GOp &o = l.ops[k];
             if (o.kind != OP_LFB)
                 continue;
-            Image im;
+            PoolImage im;
             VkDescriptorSet set = VK_NULL_HANDLE;
-            if (MakeImage(im, (uint32_t)o.lw, (uint32_t)o.lh, 1, VK_FORMAT_R8G8B8A8_UNORM,
-                          VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT) &&
-                (set = TexSet(g_frame_pool, im.view))) {
+            if (TakeImage(im, (uint32_t)o.lw, (uint32_t)o.lh, 1) && (set = TexSet(g_frame_pool, im.im.view))) {
                 ups.emplace_back();
                 const uint32_t *px = o.lfb;
-                StageLevels(ups.back(), im.img, 1, &o.lw, &o.lh, &px, &at);
+                StageLevels(ups.back(), im.im.img, 1, &o.lw, &o.lh, &px, &at);
             }
-            g_dead.push_back(im);
+            g_lfb_used.push_back(im);
             lfb_sets.push_back(set);
         }
         RecordUploads(cmd, ups);
@@ -1042,10 +1087,10 @@ namespace
     // the host's refresh (main thread)
     bool Scene(const VkrDevice &, VkCommandBuffer cmd, VkrScenePicture *out)
     {
-        // the last refresh's GPU work is done: free its leftovers, hand over a readback
-        for (Image &im : g_dead)
-            DropImage(im);
-        g_dead.clear();
+        // the last refresh's GPU work is done: its images can be used again, hand over a readback
+        for (const PoolImage &p : g_lfb_used)
+            GiveImage(p);
+        g_lfb_used.clear();
         if (g_rb_dst) {
             memcpy(g_rb_dst, g_rb.map, g_rb_bytes);
             g_rb_dst = nullptr;
@@ -1059,6 +1104,7 @@ namespace
         if (f) {
             if (cmd && Draw(cmd, f)) {
                 fresh = true;
+                AgePool();
                 host_count_frame();
                 if (f->probe_ns)
                     fprintf(stderr, "[probe] the answering picture drawn for the screen %.1f ms after the key\n",

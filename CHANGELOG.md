@@ -5,6 +5,8 @@ changed. Installed an earlier version? Say so: "open the new installer and choos
 
 ## 0.2.2 — not released yet
 
+- **Need for Speed II SE, choppy races and menus on Windows PCs with NVIDIA graphics:** getting graphics memory for every changed
+  texture held up the picture. It is now kept and used again: on the PC where it was seen, a race went from about 30 to a steady 60 fps.
 - **Logs on Windows:** each game writes its log (`logs\game.log` in its folder); until now that folder stayed empty.
 - **Graphics card on Windows:** a computer with two of them (a laptop with a built-in and a dedicated one) has a new setting: F1,
   Display, Graphics Card. Automatic takes the dedicated one, as before.

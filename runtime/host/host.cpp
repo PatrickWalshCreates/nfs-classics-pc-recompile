@@ -1452,7 +1452,8 @@ void host_set_fps_spot(float fx, float fy)
 
 int host_headless(void) { return g_headless; }
 uint64_t host_frames(void) { return g_frames.load(); }
-void host_count_frame(void) { g_frames++; }
+static std::atomic<unsigned long long> g_gpu_frames;    // of g_frames: drawn on the GPU
+void host_count_frame(void) { g_frames++; g_gpu_frames++; }
 
 int host_init(const char *title)
 {
@@ -1922,7 +1923,6 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
                 fresh = true;
             }
         }
-        stale += !fresh;
         const uint64_t tn = host_ticks_ns();
         if (tn - fps_t >= 500000000ull) {       // the game's frames per second, twice a second
             const unsigned long long n = g_frames.load();
@@ -1948,7 +1948,9 @@ int host_run(int (*game_main)(void *), void *arg, const char *title)
         p.brightness = s_bright - 3; p.contrast = s_contrast - 3; p.saturation = s_sat - 3; p.gamma = s_gamma - 3;
         if (g_fh_ > 0 && p.base_h > g_fh_)
             p.base_h = 0;               // a frame smaller than the mode (not the game's picture): its own height
+        const unsigned long long gpu_before = g_gpu_frames.load();
         vkr_frame(fresh ? g_front.data() : nullptr, g_fw_, g_fh_, g_fw_, p);
+        stale += !fresh && g_gpu_frames.load() == gpu_before;
         CountRefresh();
         if (!s_vsync.load())
             SDL_Delay(1);               // no vsync: do not spin
