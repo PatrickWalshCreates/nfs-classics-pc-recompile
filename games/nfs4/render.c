@@ -240,7 +240,44 @@ static void set_wide(int choice) {
     fclose(f);
 }
 
+/* The game picks a new player's graphics by processor class: features counted with cpuid, which it does not find here
+ * (0x565d80), so every computer was class 0 of 0..4: the lowest details, View Distance Close. Only these settings take class
+ * 4's values (tables 0x5b9be0 to 0x5b9c50); the class itself stays, the game reads it in two other places too. */
+static const struct { uint8_t at, slow, fast; } details[] = {
+    { 0x10, 2, 0 }, { 0x18, 0, 1 }, { 0x1c, 0, 1 }, { 0x20, 3, 1 }, { 0x24, 2, 0 }, { 0x28, 2, 0 }, { 0x30, 0, 1 },
+};
+enum { DETAILS = sizeof details / sizeof details[0] };
+extern void ORIG(A_DEFAULT_GFX)(X86 *c);
+void HOOK(A_DEFAULT_GFX)(X86 *c) {
+    ORIG(A_DEFAULT_GFX)(c);
+    for (int i = 0; i < DETAILS; i++) wr32(D_GFX + details[i].at, details[i].fast);
+}
+
+/* Once: a config.dat that still has all of class 0's values was never changed by the player and gets class 4's too. */
+static void raise_details(void) {
+    char path[1300];
+    snprintf(path, sizeof path, "%s/details_raised.txt", win32_save_dir);
+    FILE *mark = fopen(path, "r");
+    if (mark) { fclose(mark); return; }
+    snprintf(path, sizeof path, "%s/SaveData/config.dat", win32_save_dir);
+    FILE *f = fopen(path, "r+b");
+    if (f) {
+        uint32_t gfx[13];
+        const long at = D_GFX - G_CONFIG;
+        int same = fseek(f, at, SEEK_SET) == 0 && fread(gfx, sizeof gfx, 1, f) == 1;
+        for (int i = 0; i < DETAILS; i++) same = same && gfx[details[i].at / 4] == details[i].slow;
+        if (same) {
+            for (int i = 0; i < DETAILS; i++) gfx[details[i].at / 4] = details[i].fast;
+            same = fseek(f, at, SEEK_SET) == 0 && fwrite(gfx, sizeof gfx, 1, f) == 1;
+        }
+        if (fclose(f) == 0 && same) x86_log("[nfs4] graphics details raised once: they were the slowest processor's\n");
+    }
+    snprintf(path, sizeof path, "%s/details_raised.txt", win32_save_dir);
+    if ((mark = fopen(path, "w"))) { fputs("done\n", mark); fclose(mark); }
+}
+
 void nfs4_render_setup(void) {
+    raise_details();
     const char *s = getenv("NFSPC_SCALE"), *w = getenv("NFSPC_WIDE");
     if (s) scale = atoi(s) < 1 ? 1 : atoi(s) > 4 ? 4 : atoi(s);
     trace = getenv("NFSPC_RENDER_TRACE") != NULL;

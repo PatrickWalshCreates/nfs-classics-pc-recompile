@@ -29,6 +29,7 @@
 #define A_VIEW_CAMERA    004cd4a0       /* a view's camera for this picture (eax: the view), at the start of its 3D part */
 #define A_HUD            004cf3c0
 #define A_DEFAULT_CTRLS  004e0360
+#define A_DEFAULT_GFX    004c2440       /* the default graphics settings, by processor class */
 /* data */
 #define D_TICK        0x81a9b8u
 #define D_STEP        0x853b5cu
