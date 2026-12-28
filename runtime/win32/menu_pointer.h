@@ -17,7 +17,7 @@ extern void *SDL_GetDefaultCursor(void);
 extern bool SDL_SetCursor(void *cursor);
 extern uint64_t SDL_GetTicks(void);
 int overlay_is_open(void);                              /* the port's own menu (F1) */
-void win32_cursor(int *x, int *y, uint32_t *buttons);   /* user32.c: the real mouse, 0..639 x 0..479 over the picture */
+void win32_cursor(int *x, int *y, uint32_t *buttons);   /* user32.c: the real mouse over the picture, in the game's screen size (640 x 480 in most menus) */
 
 static int mp_mouse_used;           /* the last input was the mouse's, not a key's or the pad's */
 static uint64_t mp_poll_ms;         /* the game asked for its pointer: it is in a menu */

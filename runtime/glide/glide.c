@@ -573,6 +573,7 @@ F(grSstSelect) { RET(c, 1, 0); }
 F(grSstQueryBoards) { if (ARG(0)) wr32(ARG(0), 1); RET(c, 1, 1); }
 F(grSstVRetraceOn) { RET(c, 0, 1); }
 F(grSstControl) { RET(c, 1, 1); }
+int glide_game_width(void) { return game_w; }
 F(grSstScreenWidth) { RET(c, 0, (uint32_t)game_w); }
 F(grSstScreenHeight) { RET(c, 0, (uint32_t)game_h); }
 F(grBufferNumPending) { RET(c, 0, 0); }
