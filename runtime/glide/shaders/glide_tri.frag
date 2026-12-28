@@ -230,18 +230,26 @@ void main() {
     for (int k = 0; k < 3; k++)
         col[k] = combine(s.cc.x, factor(s.cc.y, cl[k], ao, al, tc.a), cl[k], co[k], al, s.inv.x);
     col.a = combine(s.ac.x, factor(s.ac.y, al, ao, al, tc.a), al, ao, al, s.inv.y);
-    // smooth alpha cut-out: a 1-bit-alpha texture (tex.x 2) tested "greater than a low reference" draws the outline
-    // where its filtered alpha crosses one half (the texture's own outline, not texel squares); with MSAA the alpha
-    // gives the share of samples. Magnified textures only: minified ones keep the game's test (thin far foliage).
-    bool acut = (pc.flags & 1) != 0 && s.tex.x == 2 && (s.at.x == 4 || s.at.x == 6) && s.at.y < 128 && s.ac.w == 1 &&
-                r2mag <= 1.0;
+    // smooth alpha cut-out: a 1-bit-alpha texture (tex.x 2) tested "greater than a reference" draws the outline where
+    // its filtered alpha crosses one half (the texture's own outline, not texel squares); with MSAA the alpha gives the
+    // share of samples. Magnified textures only: minified ones keep the game's test (thin far foliage). The half is
+    // between the alpha of a hole (none) and of a full texel (all), so half transparent draws (tire smoke, car windows,
+    // the pause menu's texts) stay; a test that cuts no holes stays the game's own (after sanyokkua's 0.2.0, MIT).
+    bool acut = (pc.flags & 1) != 0 && s.tex.x == 2 && (s.at.x == 4 || s.at.x == 6) && s.ac.w == 1 && r2mag <= 1.0;
+    float none = 0.0, all = 0.0;
     if (acut) {
+        none = combine(s.ac.x, factor(s.ac.y, al, 0.0, al, 0.0), al, 0.0, al, s.inv.y);
+        all = combine(s.ac.x, factor(s.ac.y, al, 1.0, al, 1.0), al, 1.0, al, s.inv.y);
+        acut = cmpf(s.at.x, floor(all * 255.0 + 0.5), float(s.at.y)) && !cmpf(s.at.x, floor(none * 255.0 + 0.5), float(s.at.y));
+    }
+    if (acut) {
+        float inside = (col.a - none) / (all - none);
         if (ms > 1) {
-            float cov = clamp((col.a - 0.5) / max(sqrt(r2mag), 1.0 / 64.0) + 0.5, 0.0, 1.0);
+            float cov = clamp((inside - 0.5) / max(sqrt(r2mag), 1.0 / 64.0) + 0.5, 0.0, 1.0);
             int m = int(cov * float(ms) + 0.5);
             if (m == 0) discard;
             gl_SampleMask[0] = (1 << m) - 1;
-        } else if (col.a < 0.5)
+        } else if (inside < 0.5)
             discard;
     } else if (s.at.x != 7 && !cmpf(s.at.x, floor(col.a * 255.0 + 0.5), float(s.at.y))) discard;
     int fm = s.fog.x & 255;
