@@ -103,22 +103,50 @@ static void nfs1_pad(const HostJoy *p, Win32Joy *o) {
 /* Enter and Esc reach the game as short taps. A menu acts on the key down and the next screen reads which keys are
  * held when it opens: on 1996 PCs it took longer to load than a key press lasts, here it opens within a few ms, so an
  * ordinary press (100 ms, keyboard or pad A/B/Start) went through the name box and opened Car Showcase in Control
- * Central. The key up is sent TAP_MS after the down (or at the real key up, if that comes first); 20-60 ms taps were
- * tested to work and stay on their screen, 100 ms went through. Other keys (driving, arrows) keep their real length. */
-enum { TAP_MS = 30 };
+ * Central. The key up is sent TAP_MS after the down, however long the key is held; 20-60 ms taps were tested to work
+ * and stay on their screen, 100 ms went through. Other keys (driving, arrows) keep their real length.
+ * A race (0x4557f4: Esc) and the menus (0x464bd0) look at the keys once a frame, and a frame can take longer than the
+ * tap: while one of them runs, the key stays down until it was read (from sanyokkua's 0.2.0, MIT). NFSPC_KEYS_LOG names
+ * the taps nobody read. (The game itself ignores Esc for 180 ticks after a pause: [0x513e54] + 0xb4.) */
+enum { TAP_MS = 30, TAP_MAX_MS = 1500, READER_MS = 500, KEY_ESC = 0x4c693d /* the game's key table: down = 1 */ };
 static pthread_mutex_t tap_mu = PTHREAD_MUTEX_INITIALIZER;
-static struct { int held, sc; unsigned gen; } tap[2];
+/* Enter, Esc. looked: when the game last asked for the key; read: it was down then */
+static struct { int held, sc, read; uint64_t since, looked; } tap[2];
+static uint64_t now_ms(void) { return host_ticks_ns() / 1000000u; }
+
+static void looks(int i, int down) {
+    pthread_mutex_lock(&tap_mu);
+    tap[i].looked = now_ms();
+    if (down) tap[i].read = 1;
+    pthread_mutex_unlock(&tap_mu);
+}
+void orig_f_004557f4(X86 *c); void orig_f_00464bd0(X86 *c);
+void f_004557f4(X86 *c) { looks(1, rd8(KEY_ESC)); orig_f_004557f4(c); }
+void f_00464bd0(X86 *c) {                       /* ax = the key that is down, 0: none */
+    orig_f_00464bd0(c);
+    uint16_t key = (uint16_t)c->r[0];
+    looks(0, key == 0x0d);
+    looks(1, key == 0x1b);
+}
 static void post_key(int vk, int sc, int down) {
     if (!win32_main_hwnd) return;
     int sys = vk == 0x12;               /* Alt (as user32.c posts keys) */
     win32_post_message(win32_main_hwnd, down ? (sys ? 0x104 : 0x100) : (sys ? 0x105 : 0x101), (uint32_t)vk,
                        1u | (uint32_t)(sc & 0xff) << 16 | (down ? 0 : 0xc0000000u));
 }
+static void tap_up(void *ctx);
+static void tap_up_in(int ms, void *ctx) {
+    dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, ms * 1000000ll), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ctx, tap_up);
+}
 static void tap_up(void *ctx) {
-    uintptr_t v = (uintptr_t)ctx;
-    int i = (int)(v & 1);
+    int i = (int)(uintptr_t)ctx;
     pthread_mutex_lock(&tap_mu);
-    if (tap[i].held && tap[i].gen == (unsigned)(v >> 1)) {
+    uint64_t t = now_ms();
+    if (!tap[i].read && tap[i].looked && t - tap[i].looked < READER_MS && t - tap[i].since < TAP_MAX_MS) tap_up_in(5, ctx);
+    else {
+        static int log = -1;
+        if (log < 0) log = getenv("NFSPC_KEYS_LOG") != NULL;
+        if (log) x86_log("[nfs1] %s down for %u ms, %s\n", i ? "Esc" : "Enter", (unsigned)(t - tap[i].since), tap[i].read ? "read" : "not seen by a race or a menu");
         tap[i].held = 0;
         post_key(i ? 0x1b : 0x0d, tap[i].sc, 0);
     }
@@ -131,14 +159,10 @@ static void nfs1_key(int vk, int sc, int down) {
     if (down && !tap[i].held) {
         tap[i].held = 1;
         tap[i].sc = sc;
-        tap[i].gen++;
+        tap[i].since = now_ms();
+        tap[i].read = 0;
         post_key(vk, sc, 1);
-        dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, TAP_MS * 1000000ll),
-                         dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0),
-                         (void *)(uintptr_t)((uintptr_t)tap[i].gen << 1 | (uintptr_t)i), tap_up);
-    } else if (!down && tap[i].held) {
-        tap[i].held = 0;
-        post_key(vk, sc, 0);
+        tap_up_in(TAP_MS, (void *)(uintptr_t)i);
     }
     pthread_mutex_unlock(&tap_mu);
 }
