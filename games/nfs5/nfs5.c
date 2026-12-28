@@ -3,6 +3,7 @@
  * (EA's THRASH interface over Glide 3), lifted as a module. */
 #include "../../runtime/win32/win32.h"
 #include "../../runtime/host/host.h"
+#include "../../runtime/glide/glide.h"
 #include "addr.h"
 
 #include <string.h>
@@ -75,6 +76,7 @@ void nfs5_fps60_setup(void);    /* fps60.c: 60 / 120 fps races */
 void nfs5_cheats_setup(void); /* cheats.c: the Cheats page */
 void game_setup(void) {
     nfs5_render_setup();
+    glide_texture_memory = 16u << 20;    /* the highest details need more than 4 MB: the game loaded thousands of textures a second again */
     nfs5_fps60_setup();
     nfs5_cheats_setup();
     dinput_joy_profile = pad_profile;

@@ -125,8 +125,9 @@ static void set_clip_full(void) {
 }
 
 /* ---- textures: the game's texture memory and decoded textures */
-#define TMEM_SIZE (4u << 20)
-static uint8_t tmem[TMEM_SIZE];
+#define TMEM_MAX (16u << 20)
+uint32_t glide_texture_memory = 4u << 20;
+static uint8_t tmem[TMEM_MAX];
 static uint32_t palette[256];           /* R | G << 8 | B << 16 | 0xff << 24 */
 static uint64_t pal_id = 1;
 /* decoded textures by start address (hash buckets: a race selects thousands a frame) */
@@ -192,7 +193,7 @@ static GTex *decode_texture(uint32_t start, int fmt, int small, int large, int a
         int tb = texel_bytes(fmt);
         for (int i = 0; i < w * h; i++) {
             uint32_t o = a + (uint32_t)(i * tb);
-            t->lev[k][i] = o + (uint32_t)tb <= TMEM_SIZE ? decode_texel(tmem + o, fmt) : 0;
+            t->lev[k][i] = o + (uint32_t)tb <= glide_texture_memory ? decode_texel(tmem + o, fmt) : 0;
         }
         a += level_bytes(l, aspect, fmt);
     }
@@ -563,7 +564,7 @@ F(grSstQueryHardware) {
     wr32(p + 16, 1);                /* one TMU */
     wr32(p + 20, 0);
     wr32(p + 24, 1);
-    wr32(p + 28, 4);                /* 4 MB texture memory */
+    wr32(p + 28, glide_texture_memory >> 20);   /* MB of texture memory */
     GTRACE("grSstQueryHardware\n");
     RET(c, 1, 1);
 }
@@ -777,19 +778,19 @@ F(grGammaCorrectionValue) { gamma_value = argf(c, 0); if (gamma_value < 0.3f) ga
 
 /* textures */
 F(grTexMinAddress) { RET(c, 1, 0); }
-F(grTexMaxAddress) { RET(c, 1, TMEM_SIZE); }
+F(grTexMaxAddress) { RET(c, 1, glide_texture_memory); }
 F(grTexCalcMemRequired) { RET(c, 4, mem_required((int)ARG(0), (int)ARG(1), (int)ARG(2), (int)ARG(3))); }
 /* a mipmap from guest memory into texture memory (Glide 2 LOD and aspect encodings) */
 static void tex_download(uint32_t start, int small, int large, int aspect, int fmt, uint32_t data) {
     uint32_t n = mem_required(small, large, aspect, fmt);
-    if (start + n > TMEM_SIZE) n = start < TMEM_SIZE ? TMEM_SIZE - start : 0;
+    if (start + n > glide_texture_memory) n = start < glide_texture_memory ? glide_texture_memory - start : 0;
     /* the source holds the levels packed without the 8-byte alignment of texture memory */
     uint32_t a = start, s = data;
     for (int l = large; l <= small; l++) {
         int w, h;
         lod_dims(l, aspect, &w, &h);
         uint32_t len = (uint32_t)(w * h * texel_bytes(fmt));
-        if (a + len <= TMEM_SIZE) memcpy(tmem + a, M + s, len);
+        if (a + len <= glide_texture_memory) memcpy(tmem + a, M + s, len);
         s += len;
         a += level_bytes(l, aspect, fmt);
     }
@@ -797,7 +798,7 @@ static void tex_download(uint32_t start, int small, int large, int aspect, int f
     if (src_set && src_start < start + n && start < src_start + 1) { cur.tex = NULL; dirty = 1; }
     if (gtrace >= 2) {
         unsigned nz = 0, hi = 0;
-        for (uint32_t k = 0; k + 1 < n && start + k + 1 < TMEM_SIZE; k += 2) { nz += tmem[start + k] || tmem[start + k + 1]; hi += tmem[start + k + 1] >> 7; }
+        for (uint32_t k = 0; k + 1 < n && start + k + 1 < glide_texture_memory; k += 2) { nz += tmem[start + k] || tmem[start + k + 1]; hi += tmem[start + k + 1] >> 7; }
         GTRACE("grTexDownloadMipMap at %x: lod %d..%d aspect %d fmt %d (%u bytes, %u non-zero texels, %u with the top bit)\n",
                start, large, small, aspect, fmt, n, nz, hi);
     }
@@ -1181,7 +1182,7 @@ F(g3TexDownloadMipMapLevelPartial) {
     for (int l = large; l < lod; l++) a += level_bytes(l, aspect, fmt);
     lod_dims(lod, aspect, &w, &h);
     uint32_t row = (uint32_t)(w * texel_bytes(fmt)), lo = a + (uint32_t)t0 * row, n = (uint32_t)(t1 - t0 + 1) * row;
-    if (t0 >= 0 && t1 >= t0 && lo + n <= TMEM_SIZE) {
+    if (t0 >= 0 && t1 >= t0 && lo + n <= glide_texture_memory) {
         memcpy(tmem + lo, M + data, n);
         tex_invalidate(lo, lo + n);
         if (src_set && src_start < lo + n && lo < src_start + 1) { cur.tex = NULL; dirty = 1; }
@@ -1224,7 +1225,7 @@ F(g3Get) {
     case 0x0a: v[0] = 256; break;                                        /* MAX_TEXTURE_SIZE */
     case 0x0b: v[0] = 3; break;                                          /* MAX_TEXTURE_ASPECT_RATIO */
     case 0x0c: v[0] = 4 << 20; break;                                    /* MEMORY_FB */
-    case 0x0d: v[0] = (int32_t)TMEM_SIZE; break;                         /* MEMORY_TMU */
+    case 0x0d: v[0] = (int32_t)glide_texture_memory; break;           /* MEMORY_TMU */
     case 0x0e: v[0] = 0; break;                                          /* MEMORY_UMA */
     case 0x0f: v[0] = 1; break;                                          /* NUM_BOARDS */
     case 0x10: v[0] = 0; break;                                          /* NON_POWER_OF_TWO_TEXTURES */

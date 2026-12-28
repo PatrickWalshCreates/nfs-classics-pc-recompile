@@ -49,6 +49,7 @@ extern int (*glide_frame_check)(void);
  * speed on a 120 Hz screen), and (frames drawn on the GPU) waits until the frame before was taken for the screen
  * (at most 50 ms). */
 extern int glide_pace;
+extern uint32_t glide_texture_memory;    /* bytes of texture memory the game is told of: 4 MB; a game may set up to 16 MB at its start */
 /* draw the recorded frame without presenting (the 60 fps layer); the list is kept or discarded */
 void glide_render_pending(int present);
 void glide_discard_pending(void);
