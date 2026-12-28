@@ -3,6 +3,17 @@
 Short and honest, for players: what changed that they can see, in plain words. "Updated runtime" when nothing visible
 changed. Installed an earlier version? Say so: "open the new installer and choose Rebuild; your saves and settings stay."
 
+## Unreleased
+
+- **Porsche Unleashed, the pause menu's mouse pointer:** with a Screen Size above 640 x 480 in a wide picture it could not reach
+  the right part of the screen and stood beside the mouse. It is now where the mouse is.
+- **High Stakes and Porsche Unleashed, high details from the start:** a new player begins with high graphics details; if yours were all
+  still at the lowest, they are raised once. Your own choices stay. In High Stakes: a real sky, a sharper road, skid marks and reflections.
+- **Cut-out Edges, Smooth:** see-through things no longer disappear, such as Need for Speed II SE's tire smoke and pause menu texts.
+- **The Need for Speed SE, pausing:** a short press of Esc or Enter is no longer missed on a busy computer.
+
+All but the first come from [sanyokkua's 0.2.0](https://github.com/sanyokkua/nfs-classics-pc-recompile), the project this one is a fork of.
+
 ## 0.2.2 — 2026-12-27
 
 - **Need for Speed II SE, choppy races and menus on Windows PCs with NVIDIA graphics:** getting graphics memory for every changed

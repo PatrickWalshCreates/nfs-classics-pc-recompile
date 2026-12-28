@@ -63,6 +63,8 @@ Graphics page, all on the GPU path (`glide_add_rows()` in each game's render.c):
   test on 1-bit-alpha (ARGB1555) textures; NFS II SE also uses the chroma key. Smooth tests a filtered edge instead of
   one texel: for a chroma key, each of the four bilinear texels; for 1-bit alpha, the filtered alpha at 0.5 (magnified
   textures only). With MSAA the result becomes sample coverage, so the edges are anti-aliased (alpha to coverage).
+  Since 2026-12-28 (from sanyokkua's 0.2.0) an alpha test that cuts no holes keeps the game's own test: before, Smooth hid half
+  transparent draws. Seen in NFS II SE: the tire smoke and the pause menu's texts were gone and are back.
 
 Proof: same-frame shots (frozen race) in NFS II SE, NFS III and NFS4 at the start grid: MSAA smooths the tree and fence
 outlines; Smooth makes the outlines thinner and less stair-stepped; anisotropic filtering sharpens the road far ahead

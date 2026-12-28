@@ -411,3 +411,9 @@ Report: the chase and far chase cameras "go all over the place", NFS III's do no
 - Played by hand on a Mac 2026-12-27: much better than the original camera.
 - On Windows the row works and one race ran; not driven by hand there. Not checked: split screen, replays, pursuits; other tracks and cars
   were not measured.
+
+## 13. High details (2026-12-28)
+
+From sanyokkua's 0.2.0 (`games/nfs4/render.c`): a new player gets high details, and a player whose details are all still the lowest is
+raised once. Seen in a race: the sky's picture instead of a flat colour, a sharper road, skid marks and window reflections. The
+player's car has the same position at every logged step with 0.2.2 and with this change (1,503 to 1,536 steps, two runs each).

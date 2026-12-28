@@ -23,6 +23,11 @@ LICENSES/MIT-NFSU2Deadware.txt). The settings menu follows the design of SpeedBr
 draws with Dear ImGui (MIT, LICENSES/MIT-imgui.txt) in Roboto Medium (Apache-2.0, LICENSES/Apache-2.0-Roboto.txt).
 Third-party libraries: THIRD_PARTY_NOTICES.md.
 
+This is a fork of Need for Speed Classics by sanyokkua (https://github.com/sanyokkua/nfs-classics-pc-recompile), from its
+0.1.2 (GPL-3.0-or-later). Five fixes come from its 0.2.0 (MIT, LICENSES/MIT-nfs-classics.txt): the Smooth cut-outs
+(runtime/glide/shaders/glide_tri.frag), the high details (games/nfs4/render.c, games/nfs5/padsetup.c), Porsche Unleashed's
+texture memory (games/nfs5/nfs5.c, runtime/glide/glide.c) and NFS SE's Esc and Enter taps (games/nfs1/nfs1.c).
+
 No game code or data is part of this project or its releases: the game is built on the player's Mac from their own disc image
 of the Windows game. Need for Speed, the game titles and Electronic Arts are trademarks of Electronic Arts Inc.;
 Porsche is a trademark of Dr. Ing. h.c. F. Porsche AG; Windows is a trademark of Microsoft. This is an unofficial fan

@@ -436,3 +436,19 @@ game's own cash code does (`games/nfs5/cheats.c`).
 
 Checked 2026-12-26 (Windows build under Wine), a new player in a quick race: 15 cars became 84 and 4 tracks 14; $11,000 became
 $61,000 on the Evolution screen. Not checked: a race with an unlocked car or track.
+
+## The pause menu's pointer at larger screen sizes (2026-12-28)
+
+Reported by a player: with a high Screen Size (the game's own Graphics page) the pause menu's pointer could not reach everything.
+Cause: `games/nfs5/pointer.c` puts the mouse on the 4:3 middle of a 16:10 or 16:9 picture and took the game's screen as 640 wide.
+That is the front end's width; a race opens the player's Screen Size, so at 1600 x 1200 the pointer stopped at 639 of 1600 and stood
+left of the mouse. Now the width is that of the screen the game opened (`glide_game_width`).
+
+Checked on a Mac, 16:9, Screen Size 1600 x 1200, the mouse at three places in the pause menu: before, the pointer was left of all
+three; after, it was at all three, and the button under it lit up. Not checked: 1024 x 768, 16:10, Windows, by hand.
+
+## High details for a new player (2026-12-28)
+
+From sanyokkua's 0.2.0: a new player gets the game's highest details, and a player whose details are all still the lowest is raised
+once (`games/nfs5/padsetup.c`); the game is told of 16 MB of texture memory. A player with own choices is left alone: seen in the
+log with a player on 2, 2, 3, 3, 4, 1. The simulation is the same: 4,950 steps with equal keys and clock, 0 different.

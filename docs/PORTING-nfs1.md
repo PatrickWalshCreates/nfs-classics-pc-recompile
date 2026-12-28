@@ -717,3 +717,9 @@ larger picture; the first pass then sampled a null or destroyed view. Now the vi
 Checked, starts of 4 s, 7 side by side: before 10 of 98 dead, after 0 of 98. The other four games after the fix: 0 of 12 each
 (not counted before it); each of the five raced once. On a Mac (M1 Pro) no start was dead, before (0 of 48) or after (0 of 48); each of the
 five raced once in a window after the fix. Not checked: AMD or Intel cards.
+
+## Esc and Enter taps (2026-12-28)
+
+From sanyokkua's 0.2.0 (`games/nfs1/nfs1.c`): a short tap of Esc or Enter could be over before the game read the keyboard. The tap now
+lasts until a race or a menu has read it. On a busy Mac a pause took 3, 3 and 5 presses before and 1, 1 and 1 after; pausing and going
+on worked at every press.
